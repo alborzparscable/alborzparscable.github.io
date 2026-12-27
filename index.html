@@ -82,6 +82,12 @@
       from { opacity: 0; transform: translate(-50%, 20px); }
       to { opacity: 1; transform: translate(-50%, 0); }
     }
+    .modern-picker-card {
+      transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .modern-picker-card:active {
+      transform: scale(0.98);
+    }
     @media print {
       body { background: #ffffff !important; padding: 0 !important; }
       header, .no-print, .no-export, #tab-cut, #tab-matcher, #tab-add, #toast-box, #edit-modal, #reset-modal {
@@ -223,14 +229,21 @@
           <p class="text-xs text-slate-500 mb-5">متراژ برش به صورت خودکار به انتهای رشته برش‌ها اضافه شده و از مانده کم می‌شود.</p>
 
           <form id="cut-form" onsubmit="handleCutSubmit(event)" class="space-y-4">
+            <!-- منوی مدرن انتخاب سایز کابل -->
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1.5">۱. انتخاب سایز کابل</label>
-              <select id="cut-size-select" onchange="populateCutReels()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"></select>
+              <label class="block text-xs font-bold text-slate-700 mb-2">۱. انتخاب سایز کابل</label>
+              <select id="cut-size-select" onchange="populateCutReels()" class="hidden"></select>
+              <div id="cut-size-picker" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
             </div>
 
+            <!-- منوی مدرن انتخاب قرقره -->
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1.5">۲. انتخاب قرقره (همراه با مانده فعلی)</label>
-              <select id="cut-reel-select" onchange="updateCutPreview()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"></select>
+              <div class="flex items-center justify-between mb-2">
+                <label class="block text-xs font-bold text-slate-700">۲. انتخاب قرقره (همراه با مانده فعلی)</label>
+                <span id="cut-reel-count-badge" class="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full"></span>
+              </div>
+              <select id="cut-reel-select" onchange="updateCutPreview()" class="hidden"></select>
+              <div id="cut-reel-picker" class="space-y-2 max-h-60 overflow-y-auto pl-1 pr-0.5"></div>
             </div>
 
             <div>
@@ -293,7 +306,7 @@
             </h2>
             <button onclick="clearHistory()" class="text-xs font-semibold text-slate-500 hover:text-rose-600 transition">پاک کردن تاریخچه</button>
           </div>
-          <div id="cut-history-list" class="space-y-2.5 max-h-[540px] overflow-y-auto pl-1"></div>
+          <div id="cut-history-list" class="space-y-2.5 max-h-[600px] overflow-y-auto pl-1"></div>
         </div>
       </div>
     </section>
@@ -356,9 +369,11 @@
           <p class="text-xs text-slate-500 mb-5">یک قرقره تازه یا کلاف باقی‌مانده به یکی از سایزهای موجود اضافه کنید.</p>
 
           <form onsubmit="handleAddReel(event)" class="space-y-4">
+            <!-- منوی مدرن انتخاب سایز کابل -->
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1.5">سایز کابل</label>
-              <select id="add-reel-size-select" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500"></select>
+              <label class="block text-xs font-bold text-slate-700 mb-2">سایز کابل</label>
+              <select id="add-reel-size-select" class="hidden"></select>
+              <div id="add-size-picker" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1.5">متراژ اولیه قرقره (متر)</label>
@@ -500,14 +515,14 @@
     const SHEET_URL = "https://script.google.com/macros/s/AKfycbwVTNh8DBDsEMPhoVR3nTmK8fGKZriq9rW78LNZ5G8kbCBHQ3LZLaVU9g0aQAqOTxca/exec";
 
     const COLOR_MAP = {
-      teal:    { header: 'from-[#0f766e] to-[#0d625b]', gradCss: '#0f766e', badge: 'bg-black/20 text-white border-white/25', border: 'border-teal-200' },
-      blue:    { header: 'from-[#2563eb] to-[#1d4ed8]', gradCss: '#2563eb', badge: 'bg-black/20 text-white border-white/25', border: 'border-blue-200' },
-      indigo:  { header: 'from-[#4338ca] to-[#3730a3]', gradCss: '#4338ca', badge: 'bg-black/20 text-white border-white/25', border: 'border-indigo-200' },
-      slate:   { header: 'from-[#475569] to-[#334155]', gradCss: '#475569', badge: 'bg-black/20 text-white border-white/25', border: 'border-slate-300' },
-      amber:   { header: 'from-[#b45309] to-[#92400e]', gradCss: '#b45309', badge: 'bg-black/20 text-white border-white/25', border: 'border-amber-200' },
-      emerald: { header: 'from-[#059669] to-[#047857]', gradCss: '#059669', badge: 'bg-black/20 text-white border-white/25', border: 'border-emerald-200' },
-      crimson: { header: 'from-[#991b1b] to-[#7f1d1d]', gradCss: '#991b1b', badge: 'bg-black/20 text-white border-white/25', border: 'border-red-200' },
-      purple:  { header: 'from-[#7e22ce] to-[#581c87]', gradCss: '#7e22ce', badge: 'bg-black/20 text-white border-white/25', border: 'border-purple-200' }
+      teal:    { header: 'from-[#0f766e] to-[#0d625b]', gradCss: '#0f766e', badge: 'bg-black/20 text-white border-white/25', border: 'border-teal-200', dot: 'bg-teal-500', active: 'border-teal-500 bg-teal-50 ring-2 ring-teal-500/20 text-teal-950' },
+      blue:    { header: 'from-[#2563eb] to-[#1d4ed8]', gradCss: '#2563eb', badge: 'bg-black/20 text-white border-white/25', border: 'border-blue-200', dot: 'bg-blue-500', active: 'border-blue-500 bg-blue-50 ring-2 ring-blue-500/20 text-blue-950' },
+      indigo:  { header: 'from-[#4338ca] to-[#3730a3]', gradCss: '#4338ca', badge: 'bg-black/20 text-white border-white/25', border: 'border-indigo-200', dot: 'bg-indigo-500', active: 'border-indigo-500 bg-indigo-50 ring-2 ring-indigo-500/20 text-indigo-950' },
+      slate:   { header: 'from-[#475569] to-[#334155]', gradCss: '#475569', badge: 'bg-black/20 text-white border-white/25', border: 'border-slate-300', dot: 'bg-slate-600', active: 'border-slate-600 bg-slate-100 ring-2 ring-slate-500/20 text-slate-950' },
+      amber:   { header: 'from-[#b45309] to-[#92400e]', gradCss: '#b45309', badge: 'bg-black/20 text-white border-white/25', border: 'border-amber-200', dot: 'bg-amber-600', active: 'border-amber-500 bg-amber-50 ring-2 ring-amber-500/20 text-amber-950' },
+      emerald: { header: 'from-[#059669] to-[#047857]', gradCss: '#059669', badge: 'bg-black/20 text-white border-white/25', border: 'border-emerald-200', dot: 'bg-emerald-500', active: 'border-emerald-500 bg-emerald-50 ring-2 ring-emerald-500/20 text-emerald-950' },
+      crimson: { header: 'from-[#991b1b] to-[#7f1d1d]', gradCss: '#991b1b', badge: 'bg-black/20 text-white border-white/25', border: 'border-red-200', dot: 'bg-red-700', active: 'border-red-600 bg-red-50 ring-2 ring-red-500/20 text-red-950' },
+      purple:  { header: 'from-[#7e22ce] to-[#581c87]', gradCss: '#7e22ce', badge: 'bg-black/20 text-white border-white/25', border: 'border-purple-200', dot: 'bg-purple-600', active: 'border-purple-500 bg-purple-50 ring-2 ring-purple-500/20 text-purple-950' }
     };
 
     const INITIAL_DATA = [
@@ -861,6 +876,43 @@
       } catch (e) {}
     }
 
+    // رندر منوی مدرن انتخاب سایز کابل
+    function renderSizePicker(pickerId, selectId, onChangeFn) {
+      const container = document.getElementById(pickerId);
+      const selectEl = document.getElementById(selectId);
+      if (!container || !selectEl) return;
+      const currentVal = selectEl.value;
+
+      container.innerHTML = inventory.map(g => {
+        const colors = COLOR_MAP[g.color] || COLOR_MAP.blue;
+        const isSelected = g.id === currentVal;
+        const totalRem = g.reels.reduce((sum, r) => sum + getReelRem(r), 0);
+        return `
+          <button type="button" onclick="selectModernSize('${selectId}', '${g.id}', '${pickerId}', ${onChangeFn ? 'true' : 'false'})"
+            class="modern-picker-card text-right p-2.5 rounded-xl border ${isSelected ? colors.active + ' shadow-sm' : 'border-slate-200 bg-slate-50/70 hover:bg-white hover:border-slate-300 text-slate-700'}">
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <span class="flex items-center gap-1.5 font-extrabold text-xs">
+                <span class="w-2.5 h-2.5 rounded-full ${colors.dot} shrink-0"></span>
+                ${g.name.replace('کابل ', '')}
+              </span>
+              <span class="text-[10px] font-bold ${isSelected ? 'opacity-90' : 'text-slate-400'} tabular-nums">${toFaNum(g.reels.length)} عدد</span>
+            </div>
+            <div class="text-[10px] font-semibold ${isSelected ? 'opacity-80' : 'text-slate-500'} tabular-nums">مانده: ${toFaNum(totalRem)} م</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectModernSize(selectId, value, pickerId, refreshReels) {
+      const selectEl = document.getElementById(selectId);
+      if (!selectEl) return;
+      selectEl.value = value;
+      renderSizePicker(pickerId, selectId, refreshReels);
+      if (refreshReels) {
+        populateCutReels();
+      }
+    }
+
     function populateAllSelects() {
       const ids = ['cut-size-select', 'matcher-size-select', 'add-reel-size-select'];
       ids.forEach(id => {
@@ -872,6 +924,59 @@
           el.value = prevVal;
         }
       });
+      renderSizePicker('cut-size-picker', 'cut-size-select', true);
+      renderSizePicker('add-size-picker', 'add-reel-size-select', false);
+    }
+
+    function renderCutReelPicker() {
+      const sizeId = document.getElementById('cut-size-select').value;
+      const group = inventory.find(g => g.id === sizeId);
+      const reelSelect = document.getElementById('cut-reel-select');
+      const container = document.getElementById('cut-reel-picker');
+      const badge = document.getElementById('cut-reel-count-badge');
+      if (!container || !reelSelect) return;
+
+      if (!group || group.reels.length === 0) {
+        if (badge) badge.textContent = '۰ قرقره';
+        container.innerHTML = '<div class="text-xs text-slate-400 text-center py-4 bg-slate-50 rounded-xl border border-dashed border-slate-200">قرقره‌ای در این سایز موجود نیست</div>';
+        return;
+      }
+
+      if (badge) badge.textContent = `${toFaNum(group.reels.length)} قرقره`;
+      const selectedIdx = parseInt(reelSelect.value, 10);
+
+      container.innerHTML = group.reels.map((r, i) => {
+        const rem = getReelRem(r);
+        const isSelected = i === selectedIdx;
+        const isEmpty = rem === 0;
+        const metaParts = [];
+        if (r.head || r.tail) metaParts.push(`سر: ${r.head ? toFaDigits(r.head) : '-'} / ته: ${r.tail ? toFaDigits(r.tail) : '-'}`);
+        if (r.note) metaParts.push(r.note);
+        return `
+          <button type="button" onclick="selectModernReel(${i})"
+            class="modern-picker-card w-full text-right p-3 rounded-xl border flex items-center justify-between gap-3 ${isSelected ? 'border-blue-500 bg-blue-50/80 ring-2 ring-blue-500/20 shadow-sm' : 'border-slate-200 bg-slate-50/60 hover:bg-white hover:border-slate-300'} ${isEmpty ? 'opacity-50' : ''}">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 mb-0.5">
+                <span class="w-5 h-5 rounded-md text-[11px] font-black flex items-center justify-center tabular-nums ${isSelected ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-700'}">${toFaNum(i + 1)}</span>
+                <span class="text-xs font-extrabold ${isSelected ? 'text-blue-950' : 'text-slate-800'}">قرقره ${toFaNum(i + 1)}</span>
+                <span class="text-[11px] font-semibold text-slate-500 truncate tabular-nums" dir="ltr">(${toFaDigits(formatReelString(r))})</span>
+              </div>
+              ${metaParts.length ? `<div class="text-[10px] text-slate-500 truncate pr-7">${metaParts.join(' • ')}</div>` : ''}
+            </div>
+            <div class="shrink-0 px-2.5 py-1 rounded-lg text-xs font-black tabular-nums ${rem > 0 ? (isSelected ? 'bg-emerald-600 text-white' : 'bg-emerald-100 text-emerald-900') : 'bg-slate-200 text-slate-500'}">
+              ${toFaNum(rem)} م
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectModernReel(idx) {
+      const reelSelect = document.getElementById('cut-reel-select');
+      if (!reelSelect) return;
+      reelSelect.value = String(idx);
+      renderCutReelPicker();
+      updateCutPreview();
     }
 
     function populateCutReels() {
@@ -880,12 +985,20 @@
       const reelSelect = document.getElementById('cut-reel-select');
       if (!group) {
         reelSelect.innerHTML = '';
+        renderCutReelPicker();
         return;
       }
+      const prevIdx = reelSelect.value;
       reelSelect.innerHTML = group.reels.map((r, i) => {
         const rem = getReelRem(r);
         return `<option value="${i}">قرقره ${toFaNum(i + 1)} — مانده: ${toFaNum(rem)} متر (${toFaDigits(formatReelString(r))})</option>`;
       }).join('');
+      if (prevIdx !== '' && group.reels[parseInt(prevIdx, 10)]) {
+        reelSelect.value = prevIdx;
+      } else if (group.reels.length > 0) {
+        reelSelect.value = '0';
+      }
+      renderCutReelPicker();
       updateCutPreview();
     }
 
@@ -917,8 +1030,10 @@
     function quickCut(sizeId, rIdx) {
       switchTab('cut');
       document.getElementById('cut-size-select').value = sizeId;
+      renderSizePicker('cut-size-picker', 'cut-size-select', true);
       populateCutReels();
       document.getElementById('cut-reel-select').value = String(rIdx);
+      renderCutReelPicker();
       updateCutPreview();
       document.getElementById('cut-length-input').focus();
     }
@@ -993,6 +1108,7 @@
         document.getElementById('cut-head-input').value = '';
         document.getElementById('cut-tail-input').value = '';
         document.getElementById('cut-note-input').value = '';
+        renderSizePicker('cut-size-picker', 'cut-size-select', true);
         populateCutReels();
         renderHistory();
         showToast(`برش ${toFaNum(cutLen)} متری با موفقیت ثبت شد`);
@@ -1039,6 +1155,7 @@
       }
       saveState();
       renderDashboard();
+      renderSizePicker('cut-size-picker', 'cut-size-select', true);
       populateCutReels();
       renderHistory();
       showToast('آخرین برش لغو شد و موجودی برگشت');
@@ -1497,6 +1614,7 @@
         loadState();
         renderDashboard();
         populateAllSelects();
+        populateCutReels();
         renderHistory();
         loadFromGoogleSheet();
       } catch (err) {
