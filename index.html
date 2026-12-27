@@ -238,6 +238,27 @@
               <input type="number" id="cut-length-input" oninput="updateCutPreview()" min="1" step="1" required placeholder="مثلاً: 120" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-base font-black text-slate-800 tabular-nums focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
             </div>
 
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">۴. تاریخ خروج</label>
+              <input type="text" id="cut-exit-date" placeholder="مثلاً: ۱۴۰۵/۱۰/۰۶" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 tabular-nums focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">سر کابل (اختیاری)</label>
+                <input type="text" id="cut-head-input" placeholder="مثلاً: ۵۰۰" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 tabular-nums focus:ring-2 focus:ring-blue-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">ته کابل (اختیاری)</label>
+                <input type="text" id="cut-tail-input" placeholder="مثلاً: ۳۸۰" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 tabular-nums focus:ring-2 focus:ring-blue-500 outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">توضیحات (اختیاری)</label>
+              <input type="text" id="cut-note-input" placeholder="نام مشتری، شماره فاکتور یا توضیح..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-medium text-slate-800 focus:ring-2 focus:ring-blue-500 outline-none" />
+            </div>
+
             <div id="cut-preview-box" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs space-y-1.5 hidden">
               <div class="flex justify-between">
                 <span class="text-slate-500">مانده فعلی قرقره:</span>
@@ -272,7 +293,7 @@
             </h2>
             <button onclick="clearHistory()" class="text-xs font-semibold text-slate-500 hover:text-rose-600 transition">پاک کردن تاریخچه</button>
           </div>
-          <div id="cut-history-list" class="space-y-2.5 max-h-[460px] overflow-y-auto pl-1"></div>
+          <div id="cut-history-list" class="space-y-2.5 max-h-[540px] overflow-y-auto pl-1"></div>
         </div>
       </div>
     </section>
@@ -344,8 +365,26 @@
               <input type="number" id="add-reel-initial" min="1" required placeholder="مثلاً: 500" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-black text-slate-800 tabular-nums outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
             <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">تاریخ ورود به انبار</label>
+              <input type="text" id="add-reel-entry-date" placeholder="مثلاً: ۱۴۰۵/۱۰/۰۶" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 tabular-nums outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">سر کابل (اختیاری)</label>
+                <input type="text" id="add-reel-head" placeholder="مثلاً: ۵۰۰" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 tabular-nums outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">ته کابل (اختیاری)</label>
+                <input type="text" id="add-reel-tail" placeholder="مثلاً: ۰" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 tabular-nums outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+            </div>
+            <div>
               <label class="block text-xs font-bold text-slate-700 mb-1.5">برش‌های قبلی (اختیاری - جدا شده با /)</label>
               <input type="text" id="add-reel-cuts" placeholder="مثلاً: 120/50" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 tabular-nums outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">توضیحات (اختیاری)</label>
+              <textarea id="add-reel-note" rows="2" placeholder="مثلاً: محل نگهداری، برند یا یادداشت..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-medium text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
             </div>
             <button type="submit" class="w-full bg-gradient-to-l from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold py-3 rounded-xl shadow transition">
               افزودن قرقره به انبار
@@ -353,7 +392,7 @@
           </form>
         </div>
 
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 h-fit">
           <h2 class="text-lg font-black text-slate-800 mb-1 flex items-center gap-2">
             <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">🏷️</span>
             تعریف سایز کابل جدید
@@ -394,7 +433,7 @@
 
   <!-- مودال ویرایش سریع قرقره -->
   <div id="edit-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 sm:p-6 fade-in">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 sm:p-6 fade-in max-h-[90vh] overflow-y-auto">
       <h3 class="text-base font-black text-slate-800 mb-4" id="edit-modal-title">ویرایش قرقره</h3>
       <form onsubmit="saveEditReel(event)" class="space-y-3.5">
         <input type="hidden" id="edit-size-id">
@@ -406,6 +445,24 @@
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">برش‌ها (با / جدا کنید)</label>
           <input type="text" id="edit-cuts" placeholder="مثلاً: 100/50" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold tabular-nums outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">تاریخ ورود به انبار</label>
+          <input type="text" id="edit-entry-date" placeholder="مثلاً: ۱۴۰۵/۱۰/۰۶" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold tabular-nums outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">سر کابل (اختیاری)</label>
+            <input type="text" id="edit-head" placeholder="مثلاً: ۵۰۰" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold tabular-nums outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">ته کابل (اختیاری)</label>
+            <input type="text" id="edit-tail" placeholder="مثلاً: ۰" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold tabular-nums outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">توضیحات (اختیاری)</label>
+          <textarea id="edit-note" rows="2" placeholder="توضیحات مربوط به این قرقره..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-medium outline-none focus:ring-2 focus:ring-blue-500"></textarea>
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">تنظیم دستی مانده (اختیاری - در صورت اختلاف)</label>
@@ -566,6 +623,14 @@
     let inventory = [];
     let historyLog = [];
 
+    function getTodayFaDate() {
+      try {
+        return new Date().toLocaleDateString('fa-IR', { year: 'numeric', month: '2-digit', day: '2-digit' });
+      } catch (e) {
+        return '';
+      }
+    }
+
     function getReelOut(reel) {
       return (reel.cuts || []).reduce((acc, v) => acc + Number(v || 0), 0);
     }
@@ -690,9 +755,29 @@
         populateAllSelects();
         populateCutReels();
         renderHistory();
-      } else if (tab === 'matcher' || tab === 'add') {
+        const exitEl = document.getElementById('cut-exit-date');
+        if (exitEl && !exitEl.value) exitEl.value = getTodayFaDate();
+      } else if (tab === 'matcher') {
         populateAllSelects();
+      } else if (tab === 'add') {
+        populateAllSelects();
+        const entryEl = document.getElementById('add-reel-entry-date');
+        if (entryEl && !entryEl.value) entryEl.value = getTodayFaDate();
       }
+    }
+
+    function renderReelMeta(reel) {
+      const parts = [];
+      if (reel.entryDate) parts.push(`ورود: ${toFaDigits(reel.entryDate)}`);
+      if (reel.head || reel.tail) {
+        const ht = [];
+        if (reel.head) ht.push(`سر: ${toFaDigits(reel.head)}`);
+        if (reel.tail) ht.push(`ته: ${toFaDigits(reel.tail)}`);
+        parts.push(ht.join(' | '));
+      }
+      if (reel.note) parts.push(reel.note);
+      if (parts.length === 0) return '';
+      return `<div class="text-[10px] text-slate-500 font-normal mt-0.5 leading-snug" dir="rtl">${parts.join(' • ')}</div>`;
     }
 
     function renderDashboard() {
@@ -712,10 +797,14 @@
           const outVal = getReelOut(reel);
           const remVal = getReelRem(reel);
           const isEmpty = remVal === 0;
+          const metaHtml = renderReelMeta(reel);
           return `
             <tr class="border-b border-slate-100 last:border-0 hover:bg-slate-50/90 transition ${isEmpty ? 'opacity-50 line-through' : ''}">
               <td class="py-2 px-2 text-center font-bold text-slate-600 text-xs sm:text-sm tabular-nums">${toFaNum(rIdx + 1)}</td>
-              <td class="py-2 px-2 text-center font-semibold text-slate-800 text-xs sm:text-sm tabular-nums" dir="ltr">${toFaDigits(formatReelString(reel))}</td>
+              <td class="py-2 px-2 text-center font-semibold text-slate-800 text-xs sm:text-sm tabular-nums" dir="ltr">
+                <div>${toFaDigits(formatReelString(reel))}</div>
+                ${metaHtml}
+              </td>
               <td class="py-2 px-2 text-center font-bold text-slate-600 text-xs sm:text-sm tabular-nums">${toFaNum(outVal)}</td>
               <td class="py-2 px-2 text-center font-black text-emerald-900 bg-emerald-100/80 text-xs sm:text-sm tabular-nums">${toFaNum(remVal)}</td>
               <td class="py-1.5 px-1.5 text-center no-export whitespace-nowrap">
@@ -834,7 +923,7 @@
       document.getElementById('cut-length-input').focus();
     }
 
-    function applyCut(sizeId, rIdx, length, autoDelete = false) {
+    function applyCut(sizeId, rIdx, length, autoDelete = false, extraMeta = {}) {
       const group = inventory.find(g => g.id === sizeId);
       if (!group || !group.reels[rIdx]) return false;
       const reel = group.reels[rIdx];
@@ -849,6 +938,11 @@
       if (typeof reel.manualRem === 'number') {
         reel.manualRem = Math.max(0, reel.manualRem - length);
       }
+      if (extraMeta.head) reel.head = extraMeta.head;
+      if (extraMeta.tail) reel.tail = extraMeta.tail;
+      if (extraMeta.note) {
+        reel.note = reel.note ? `${reel.note} | ${extraMeta.note}` : extraMeta.note;
+      }
 
       const newRem = getReelRem(reel);
       let deleted = false;
@@ -860,6 +954,10 @@
       historyLog.unshift({
         id: Date.now() + Math.random(),
         time: new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }),
+        exitDate: extraMeta.exitDate || getTodayFaDate(),
+        head: extraMeta.head || '',
+        tail: extraMeta.tail || '',
+        note: extraMeta.note || '',
         sizeId,
         sizeName: group.name,
         reelIndex: rIdx,
@@ -880,14 +978,21 @@
       const rIdx = parseInt(document.getElementById('cut-reel-select').value, 10);
       const cutLen = parseFloat(document.getElementById('cut-length-input').value);
       const autoDelete = document.getElementById('cut-auto-delete').checked;
+      const exitDate = document.getElementById('cut-exit-date').value.trim();
+      const head = document.getElementById('cut-head-input').value.trim();
+      const tail = document.getElementById('cut-tail-input').value.trim();
+      const note = document.getElementById('cut-note-input').value.trim();
 
       if (isNaN(cutLen) || cutLen <= 0) {
         showToast('لطفاً متراژ برش معتبر وارد کنید', true);
         return;
       }
 
-      if (applyCut(sizeId, rIdx, cutLen, autoDelete)) {
+      if (applyCut(sizeId, rIdx, cutLen, autoDelete, { exitDate, head, tail, note })) {
         document.getElementById('cut-length-input').value = '';
+        document.getElementById('cut-head-input').value = '';
+        document.getElementById('cut-tail-input').value = '';
+        document.getElementById('cut-note-input').value = '';
         populateCutReels();
         renderHistory();
         showToast(`برش ${toFaNum(cutLen)} متری با موفقیت ثبت شد`);
@@ -900,18 +1005,25 @@
         container.innerHTML = '<div class="text-center text-xs text-slate-400 py-10 bg-slate-50 rounded-xl border border-dashed border-slate-200">هنوز برشی در این نشست ثبت نشده است.</div>';
         return;
       }
-      container.innerHTML = historyLog.map((item, idx) => `
+      container.innerHTML = historyLog.map((item, idx) => {
+        const extraParts = [];
+        if (item.exitDate) extraParts.push(`تاریخ خروج: ${toFaDigits(item.exitDate)}`);
+        if (item.head) extraParts.push(`سر: ${toFaDigits(item.head)}`);
+        if (item.tail) extraParts.push(`ته: ${toFaDigits(item.tail)}`);
+        if (item.note) extraParts.push(item.note);
+        return `
         <div class="flex items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3">
           <div>
             <div class="text-xs sm:text-sm font-bold text-slate-800">
               ${item.sizeName} — قرقره ${toFaNum(item.reelIndex + 1)}
               <span class="text-rose-600 font-black mr-1">(-${toFaNum(item.cutLength)} متر)</span>
             </div>
-            <div class="text-[11px] text-slate-500 mt-0.5">ساعت ${item.time}${item.wasDeleted ? ' • قرقره تمام و حذف شد' : ''}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">ساعت ${item.time}${extraParts.length ? ' • ' + extraParts.join(' • ') : ''}${item.wasDeleted ? ' • قرقره تمام و حذف شد' : ''}</div>
           </div>
           ${idx === 0 ? `<button onclick="undoLastCut()" class="text-xs bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold px-3 py-1.5 rounded-lg transition whitespace-nowrap">↩️ لغو برش</button>` : ''}
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function undoLastCut() {
@@ -1079,7 +1191,11 @@
       e.preventDefault();
       const sizeId = document.getElementById('add-reel-size-select').value;
       const initial = parseFloat(document.getElementById('add-reel-initial').value);
+      const entryDate = document.getElementById('add-reel-entry-date').value.trim();
+      const head = document.getElementById('add-reel-head').value.trim();
+      const tail = document.getElementById('add-reel-tail').value.trim();
       const cutsRaw = document.getElementById('add-reel-cuts').value.trim();
+      const note = document.getElementById('add-reel-note').value.trim();
       const group = inventory.find(g => g.id === sizeId);
       if (!group || isNaN(initial) || initial <= 0) return;
 
@@ -1087,12 +1203,21 @@
         ? cutsRaw.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).split(/[\/,\s]+/).map(Number).filter(n => !isNaN(n) && n > 0)
         : [];
 
-      group.reels.push({ initial, cuts });
+      const newReel = { initial, cuts };
+      if (entryDate) newReel.entryDate = entryDate;
+      if (head) newReel.head = head;
+      if (tail) newReel.tail = tail;
+      if (note) newReel.note = note;
+
+      group.reels.push(newReel);
       saveState();
       renderDashboard();
       populateAllSelects();
       document.getElementById('add-reel-initial').value = '';
+      document.getElementById('add-reel-head').value = '';
+      document.getElementById('add-reel-tail').value = '';
       document.getElementById('add-reel-cuts').value = '';
+      document.getElementById('add-reel-note').value = '';
       showToast(`قرقره جدید با متراژ ${toFaNum(initial)} متر به ${group.name} اضافه شد`);
     }
 
@@ -1123,6 +1248,10 @@
       document.getElementById('edit-modal-title').textContent = `ویرایش ${group.name} — قرقره ${toFaNum(rIdx + 1)}`;
       document.getElementById('edit-initial').value = reel.initial;
       document.getElementById('edit-cuts').value = (reel.cuts || []).join('/');
+      document.getElementById('edit-entry-date').value = reel.entryDate || '';
+      document.getElementById('edit-head').value = reel.head || '';
+      document.getElementById('edit-tail').value = reel.tail || '';
+      document.getElementById('edit-note').value = reel.note || '';
       document.getElementById('edit-manual-rem').value = typeof reel.manualRem === 'number' ? reel.manualRem : '';
       const modal = document.getElementById('edit-modal');
       modal.classList.remove('hidden');
@@ -1141,6 +1270,10 @@
       const rIdx = parseInt(document.getElementById('edit-reel-index').value, 10);
       const initial = parseFloat(document.getElementById('edit-initial').value);
       const cutsRaw = document.getElementById('edit-cuts').value.trim();
+      const entryDate = document.getElementById('edit-entry-date').value.trim();
+      const head = document.getElementById('edit-head').value.trim();
+      const tail = document.getElementById('edit-tail').value.trim();
+      const note = document.getElementById('edit-note').value.trim();
       const manualRaw = document.getElementById('edit-manual-rem').value.trim();
 
       const group = inventory.find(g => g.id === sizeId);
@@ -1151,6 +1284,10 @@
         : [];
 
       const updatedReel = { initial, cuts };
+      if (entryDate) updatedReel.entryDate = entryDate;
+      if (head) updatedReel.head = head;
+      if (tail) updatedReel.tail = tail;
+      if (note) updatedReel.note = note;
       if (manualRaw !== '' && !isNaN(parseFloat(manualRaw))) {
         updatedReel.manualRem = Math.max(0, parseFloat(manualRaw));
       }
@@ -1249,10 +1386,19 @@
           const outVal = getReelOut(reel);
           const remVal = getReelRem(reel);
           const rowBg = rIdx % 2 === 1 ? '#f8fafc' : '#ffffff';
+          const parts = [];
+          if (reel.entryDate) parts.push(`ورود: ${toFaDigits(reel.entryDate)}`);
+          if (reel.head) parts.push(`سر: ${toFaDigits(reel.head)}`);
+          if (reel.tail) parts.push(`ته: ${toFaDigits(reel.tail)}`);
+          if (reel.note) parts.push(reel.note);
+          const metaLine = parts.length ? `<div style="font-size:10px; color:#64748b; margin-top:2px; direction:rtl;">${parts.join(' • ')}</div>` : '';
           return `
             <tr style="background:${rowBg}; border-bottom:1px solid #e2e8f0;">
               <td style="padding:8px 10px; text-align:center; font-size:13px; font-weight:700; color:#334155; width:56px;">${toFaNum(rIdx + 1)}</td>
-              <td style="padding:8px 10px; text-align:center; font-size:13px; font-weight:600; color:#1e293b; direction:ltr;">${toFaDigits(formatReelString(reel))}</td>
+              <td style="padding:8px 10px; text-align:center; font-size:13px; font-weight:600; color:#1e293b; direction:ltr;">
+                <div>${toFaDigits(formatReelString(reel))}</div>
+                ${metaLine}
+              </td>
               <td style="padding:8px 10px; text-align:center; font-size:13px; font-weight:700; color:#475569; width:76px;">${toFaNum(outVal)}</td>
               <td style="padding:8px 10px; text-align:center; font-size:14px; font-weight:900; color:#0f5132; background:#e6f4ea; width:76px;">${toFaNum(remVal)}</td>
             </tr>
