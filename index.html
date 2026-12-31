@@ -88,7 +88,6 @@
     .modern-picker-card:active {
       transform: scale(0.98);
     }
-    /* استایل آیکون میکروفون شبیه جمنای */
     .gemini-fab {
       background: linear-gradient(135deg, #4285f4 0%, #9b72cb 50%, #d96570 100%);
       box-shadow: 0 10px 25px -5px rgba(66, 133, 244, 0.55), 0 0 0 3px rgba(255, 255, 255, 0.85);
@@ -108,7 +107,7 @@
     }
     @media print {
       body { background: #ffffff !important; padding: 0 !important; }
-      header, .no-print, .no-export, #tab-cut, #tab-track, #tab-matcher, #tab-add, #toast-box, #edit-modal, #edit-cut-modal, #reset-modal, #voice-fab, #voice-modal {
+      header, .no-print, .no-export, #tab-cut, #tab-track, #tab-matcher, #tab-add, #tab-settings, #toast-box, #edit-modal, #edit-cut-modal, #reset-modal, #voice-fab, #voice-modal {
         display: none !important;
       }
       #tab-dashboard { display: block !important; }
@@ -156,20 +155,23 @@
       </div>
 
       <nav class="flex items-center gap-1.5 bg-white/10 p-1 rounded-xl w-full md:w-auto overflow-x-auto">
-        <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="tab-btn flex-1 md:flex-none whitespace-nowrap px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-white text-[#0f2942] shadow">
+        <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="tab-btn flex-1 md:flex-none whitespace-nowrap px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-white text-[#0f2942] shadow">
           📊 صورت موجودی
         </button>
-        <button onclick="switchTab('cut')" id="tab-btn-cut" class="tab-btn flex-1 md:flex-none whitespace-nowrap px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-white/90 hover:bg-white/10">
+        <button onclick="switchTab('cut')" id="tab-btn-cut" class="tab-btn flex-1 md:flex-none whitespace-nowrap px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-white/90 hover:bg-white/10">
           ✂️ ثبت برش
         </button>
-        <button onclick="switchTab('track')" id="tab-btn-track" class="tab-btn flex-1 md:flex-none whitespace-nowrap px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-white/90 hover:bg-white/10">
+        <button onclick="switchTab('track')" id="tab-btn-track" class="tab-btn flex-1 md:flex-none whitespace-nowrap px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-white/90 hover:bg-white/10">
           🔎 رهگیری برش
         </button>
-        <button onclick="switchTab('matcher')" id="tab-btn-matcher" class="tab-btn flex-1 md:flex-none whitespace-nowrap px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-white/90 hover:bg-white/10">
+        <button onclick="switchTab('matcher')" id="tab-btn-matcher" class="tab-btn flex-1 md:flex-none whitespace-nowrap px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-white/90 hover:bg-white/10">
           🧠 پیشنهاد هوشمند
         </button>
-        <button onclick="switchTab('add')" id="tab-btn-add" class="tab-btn flex-1 md:flex-none whitespace-nowrap px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-white/90 hover:bg-white/10">
+        <button onclick="switchTab('add')" id="tab-btn-add" class="tab-btn flex-1 md:flex-none whitespace-nowrap px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-white/90 hover:bg-white/10">
           ➕ افزودن قرقره
+        </button>
+        <button onclick="switchTab('settings')" id="tab-btn-settings" class="tab-btn flex-1 md:flex-none whitespace-nowrap px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-white/90 hover:bg-white/10">
+          ⚙️ تنظیمات
         </button>
       </nav>
 
@@ -530,9 +532,56 @@
       </div>
     </section>
 
+    <!-- ==================== تب ۶: تنظیمات (گوگل شیت و Gemini API) ==================== -->
+    <section id="tab-settings" class="hidden fade-in">
+      <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-xl">⚙️</div>
+          <div>
+            <h2 class="text-lg font-black text-slate-800">تنظیمات اتصال به گوگل شیت و هوش مصنوعی</h2>
+            <p class="text-xs text-slate-500">کلید Gemini API در شیت Config گوگل شیت ذخیره می‌شود و روی همه دیوایس‌ها همگام خواهد بود.</p>
+          </div>
+        </div>
+
+        <form onsubmit="saveAppSettings(event)" class="space-y-5">
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2">
+            <label class="block text-xs font-extrabold text-slate-700">۱. لینک وب‌اپ گوگل شیت (Google Apps Script URL)</label>
+            <input type="url" id="settings-sheet-url" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec"
+              class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-mono text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500" />
+            <p class="text-[11px] text-slate-500">اگر خالی باشد یا تغییر ندهید، از لینک پیش‌فرض گوگل شیت استفاده می‌شود.</p>
+          </div>
+
+          <div class="bg-indigo-50/60 border border-indigo-200 rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label class="block text-xs font-extrabold text-indigo-950">۲. کلید یا لینک Gemini API (همگام‌سازی روی همه دیوایس‌ها)</label>
+              <button type="button" onclick="toggleApiKeyVisibility()" id="toggle-key-btn" class="text-[11px] font-bold text-indigo-700 hover:text-indigo-900">
+                👁️ نمایش / مخفی
+              </button>
+            </div>
+            <input type="password" id="settings-gemini-key" dir="ltr" placeholder="AQ.... یا AIzaSy..."
+              class="w-full bg-white border border-indigo-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-mono text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500" />
+            <p class="text-[11px] text-indigo-900/75 leading-relaxed">
+              با زدن ذخیره، این کلید در گوگل شیت (برگه Config) ذخیره می‌شود و هر دیوایس دیگری که سایت را باز کند، خودکار آن را دریافت می‌کند.
+            </p>
+          </div>
+
+          <div id="settings-status-banner" class="hidden rounded-xl p-3 text-xs font-bold"></div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button type="submit" class="flex-1 bg-gradient-to-l from-[#0f2942] to-indigo-700 hover:from-[#163a5f] hover:to-indigo-800 text-white font-bold py-3 rounded-xl shadow transition text-sm">
+              💾 ذخیره و همگام‌سازی تنظیمات
+            </button>
+            <button type="button" onclick="testSettingsConnections()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold px-4 py-3 rounded-xl text-xs sm:text-sm transition">
+              🔄 تست اتصال شیت
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
   </main>
 
-  <!-- آیکون شناور میکروفون هوش مصنوعی (شبیه جمنای) پایین صفحه سمت راست -->
+  <!-- آیکون شناور میکروفون هوش مصنوعی -->
   <button id="voice-fab" onclick="openVoiceModal()" title="دستیار صوتی هوشمند جمنای"
     class="no-print fixed bottom-5 right-5 z-50 w-14 h-14 rounded-full gemini-fab text-white flex items-center justify-center cursor-pointer">
     <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -557,6 +606,11 @@
           </div>
         </div>
         <button onclick="closeVoiceModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm">✕</button>
+      </div>
+
+      <div id="voice-missing-key-alert" class="hidden bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl p-3 mb-3 text-xs leading-relaxed">
+        ⚠️ کلید <strong>Gemini API</strong> هنوز وارد نشده است.
+        <button onclick="closeVoiceModal(); switchTab('settings');" class="underline font-black text-amber-950 mr-1">رفتن به تنظیمات</button>
       </div>
 
       <div class="bg-gradient-to-l from-indigo-50 via-purple-50 to-pink-50 border border-indigo-100 rounded-2xl p-3 mb-4 text-[11px] text-slate-600 leading-relaxed">
@@ -585,7 +639,6 @@
         </button>
       </div>
 
-      <!-- باکس پاسخ یا پیش‌نمایش عملیات برای تأیید -->
       <div id="voice-result-box" class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs space-y-2 mb-3 hidden">
         <div id="voice-result-title" class="font-black text-indigo-900 text-sm"></div>
         <div id="voice-result-body" class="text-slate-700 leading-relaxed whitespace-pre-line"></div>
@@ -703,8 +756,74 @@
   <div id="exact-poster-export" aria-hidden="true"></div>
 
   <script>
-    // لینک اختصاصی گوگل شیت شما
-    const SHEET_URL = "https://script.google.com/macros/s/AKfycbwVTNh8DBDsEMPhoVR3nTmK8fGKZriq9rW78LNZ5G8kbCBHQ3LZLaVU9g0aQAqOTxca/exec";
+    // ==================== مدیریت تنظیمات همگام‌سازی‌شده با گوگل شیت ====================
+    const DEFAULT_SHEET_URL = "https://script.google.com/macros/s/AKfycbwVTNh8DBDsEMPhoVR3nTmK8fGKZriq9rW78LNZ5G8kbCBHQ3LZLaVU9g0aQAqOTxca/exec";
+    const SHEET_URL_KEY = "cable_inventory_sheet_url";
+    const GEMINI_KEY_STORAGE = "cable_inventory_gemini_api_key";
+
+    function getSheetUrl() {
+      return (localStorage.getItem(SHEET_URL_KEY) || DEFAULT_SHEET_URL).trim();
+    }
+
+    function getGeminiEndpoint() {
+      const saved = (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
+      if (!saved) return "";
+      if (saved.startsWith("http://") || saved.startsWith("https://")) {
+        return saved;
+      }
+      return `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(saved)}`;
+    }
+
+    function loadSettingsForm() {
+      const sheetInput = document.getElementById('settings-sheet-url');
+      const geminiInput = document.getElementById('settings-gemini-key');
+      if (sheetInput) sheetInput.value = getSheetUrl();
+      if (geminiInput) geminiInput.value = localStorage.getItem(GEMINI_KEY_STORAGE) || "";
+    }
+
+    function toggleApiKeyVisibility() {
+      const input = document.getElementById('settings-gemini-key');
+      if (!input) return;
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    function saveAppSettings(e) {
+      e.preventDefault();
+      const sheetVal = document.getElementById('settings-sheet-url').value.trim();
+      const geminiVal = document.getElementById('settings-gemini-key').value.trim();
+      const banner = document.getElementById('settings-status-banner');
+
+      if (sheetVal) {
+        localStorage.setItem(SHEET_URL_KEY, sheetVal);
+      } else {
+        localStorage.removeItem(SHEET_URL_KEY);
+      }
+
+      if (geminiVal) {
+        localStorage.setItem(GEMINI_KEY_STORAGE, geminiVal);
+      } else {
+        localStorage.removeItem(GEMINI_KEY_STORAGE);
+      }
+
+      // همگام‌سازی کلید Gemini API با گوگل شیت (برگه Config) برای تمام دیوایس‌ها
+      fetch(getSheetUrl(), {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ inventory, historyLog, geminiApiKey: geminiVal })
+      }).catch(() => {});
+
+      if (banner) {
+        banner.className = 'rounded-xl p-3 text-xs font-bold bg-emerald-50 border border-emerald-200 text-emerald-800';
+        banner.textContent = '✅ تنظیمات ذخیره شد و کلید Gemini API روی گوگل شیت برای تمام دیوایس‌ها همگام‌سازی شد.';
+        banner.classList.remove('hidden');
+      }
+      showToast('تنظیمات ذخیره و با گوگل شیت همگام شد');
+    }
+
+    function testSettingsConnections() {
+      loadFromGoogleSheet(true);
+    }
 
     const COLOR_MAP = {
       teal:    { header: 'from-[#0f766e] to-[#0d625b]', gradCss: '#0f766e', badge: 'bg-black/20 text-white border-white/25', border: 'border-teal-200', dot: 'bg-teal-500', active: 'border-teal-500 bg-teal-50 ring-2 ring-teal-500/20 text-teal-950' },
@@ -888,7 +1007,7 @@
       const statusEl = document.getElementById('autosave-status');
       if (statusEl) statusEl.textContent = '⏳ در حال ذخیره در گوگل شیت...';
       try {
-        await fetch(SHEET_URL, {
+        await fetch(getSheetUrl(), {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -907,9 +1026,13 @@
       const statusEl = document.getElementById('autosave-status');
       if (statusEl) statusEl.textContent = '⏳ در حال همگام‌سازی با گوگل شیت...';
       try {
-        const res = await fetch(SHEET_URL);
+        const res = await fetch(getSheetUrl());
         const data = await res.json();
         if (data && data !== 'null') {
+          if (typeof data.geminiApiKey === 'string' && data.geminiApiKey.trim()) {
+            localStorage.setItem(GEMINI_KEY_STORAGE, data.geminiApiKey.trim());
+            loadSettingsForm();
+          }
           const inv = Array.isArray(data) ? data : data.inventory;
           if (Array.isArray(inv) && inv.length > 0) {
             inventory = inv;
@@ -921,7 +1044,7 @@
             renderHistory();
             renderTrackResults();
             if (statusEl) statusEl.textContent = '✓ همگام با گوگل شیت';
-            if (showNotify) showToast('اطلاعات از گوگل شیت به‌روزرسانی شد');
+            if (showNotify) showToast('اطلاعات و کلید هوش مصنوعی از گوگل شیت به‌روزرسانی شد');
             return;
           }
         }
@@ -954,13 +1077,15 @@
     }
 
     function switchTab(tab) {
-      ['dashboard', 'cut', 'track', 'matcher', 'add'].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      ['dashboard', 'cut', 'track', 'matcher', 'add', 'settings'].forEach(t => {
+        const sec = document.getElementById(`tab-${t}`);
+        if (sec) sec.classList.toggle('hidden', t !== tab);
         const btn = document.getElementById(`tab-btn-${t}`);
+        if (!btn) return;
         if (t === tab) {
-          btn.className = 'tab-btn flex-1 md:flex-none whitespace-nowrap px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-white text-[#0f2942] shadow';
+          btn.className = 'tab-btn flex-1 md:flex-none whitespace-nowrap px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-white text-[#0f2942] shadow';
         } else {
-          btn.className = 'tab-btn flex-1 md:flex-none whitespace-nowrap px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-white/90 hover:bg-white/10';
+          btn.className = 'tab-btn flex-1 md:flex-none whitespace-nowrap px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-white/90 hover:bg-white/10';
         }
       });
       if (tab === 'cut') {
@@ -977,6 +1102,8 @@
         populateAllSelects();
         const entryEl = document.getElementById('add-reel-entry-date');
         if (entryEl && !entryEl.value) entryEl.value = getTodayFaDate();
+      } else if (tab === 'settings') {
+        loadSettingsForm();
       }
     }
 
@@ -1059,7 +1186,6 @@
       } catch (e) {}
     }
 
-    // رندر منوی مدرن انتخاب سایز کابل
     function renderSizePicker(pickerId, selectId, onChangeFn) {
       const container = document.getElementById(pickerId);
       const selectEl = document.getElementById(selectId);
@@ -1487,10 +1613,7 @@
       `).join('');
     }
 
-    // ==================== دستیار هوشمند متصل به Google Gemini API ====================
-    const GEMINI_API_KEY = "AQ.Ab8RN6ILkDP9iP1V-X6jO-vAVMXmtxrPdnAJ08GRPy4AAd6IcA";
-    const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`;
-
+    // ==================== دستیار هوشمند متصل به Gemini API ====================
     let voiceRecognition = null;
     let isListening = false;
     let pendingGeminiAction = null;
@@ -1499,6 +1622,10 @@
       const modal = document.getElementById('voice-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      const alertBox = document.getElementById('voice-missing-key-alert');
+      if (alertBox) {
+        alertBox.classList.toggle('hidden', !!getGeminiEndpoint());
+      }
       document.getElementById('voice-status-text').textContent = 'برای شروع صحبت روی میکروفون بزنید';
     }
 
@@ -1578,6 +1705,7 @@
     }
 
     async function askGeminiAssistant() {
+      const endpoint = getGeminiEndpoint();
       const userText = document.getElementById('voice-transcript').value.trim();
       const statusEl = document.getElementById('voice-status-text');
       const resultBox = document.getElementById('voice-result-box');
@@ -1585,6 +1713,12 @@
       const resultBody = document.getElementById('voice-result-body');
       const confirmActions = document.getElementById('voice-confirm-actions');
       const analyzeBtn = document.getElementById('voice-analyze-btn');
+
+      if (!endpoint) {
+        document.getElementById('voice-missing-key-alert').classList.remove('hidden');
+        showToast('ابتدا کلید Gemini API را در تب تنظیمات وارد کنید', true);
+        return;
+      }
 
       if (!userText) {
         showToast('لطفاً ابتدا چیزی بگویید یا بنویسید', true);
@@ -1649,7 +1783,7 @@ ${JSON.stringify(histSummary)}
 {"action":"answer","title":"عنوان کوتاه","answer":"پاسخ دقیق و کامل فارسی بر اساس داده‌های بالا"}`;
 
       try {
-        const response = await fetch(GEMINI_ENDPOINT, {
+        const response = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -1692,7 +1826,7 @@ ${JSON.stringify(histSummary)}
         }
       } catch (err) {
         resultTitle.textContent = '⚠️ خطا در ارتباط با هوش مصنوعی';
-        resultBody.textContent = `امکان ارتباط با API گوگل برقرار نشد (${err.message}). اتصال اینترنت یا معتبر بودن کلید API را بررسی کنید.`;
+        resultBody.textContent = `امکان ارتباط با API گوگل برقرار نشد (${err.message}). کلید وارد شده در تب تنظیمات یا اتصال اینترنت را بررسی کنید.`;
         statusEl.textContent = 'خطا در پردازش';
       } finally {
         analyzeBtn.disabled = false;
@@ -2182,6 +2316,7 @@ ${JSON.stringify(histSummary)}
     window.addEventListener('DOMContentLoaded', () => {
       try {
         loadState();
+        loadSettingsForm();
         renderDashboard();
         populateAllSelects();
         populateCutReels();
