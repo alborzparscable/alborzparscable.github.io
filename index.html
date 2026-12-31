@@ -533,7 +533,7 @@
   </main>
 
   <!-- آیکون شناور میکروفون هوش مصنوعی (شبیه جمنای) پایین صفحه سمت راست -->
-  <button id="voice-fab" onclick="openVoiceModal()" title="دستیار صوتی ثبت برش"
+  <button id="voice-fab" onclick="openVoiceModal()" title="دستیار صوتی هوشمند جمنای"
     class="no-print fixed bottom-5 right-5 z-50 w-14 h-14 rounded-full gemini-fab text-white flex items-center justify-center cursor-pointer">
     <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
       <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"></path>
@@ -541,9 +541,9 @@
     </svg>
   </button>
 
-  <!-- مودال دستیار صوتی هوش مصنوعی -->
+  <!-- مودال دستیار صوتی هوش مصنوعی متصل به Gemini -->
   <div id="voice-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-5 sm:p-6 fade-in">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-5 sm:p-6 fade-in max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-3">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-full gemini-fab flex items-center justify-center text-white">
@@ -552,18 +552,21 @@
             </svg>
           </div>
           <div>
-            <h3 class="text-base font-black text-slate-800">دستیار صوتی هوشمند برش</h3>
-            <p class="text-[11px] text-slate-500">با زبان ساده بگویید تا برش هوشمندانه ثبت شود</p>
+            <h3 class="text-base font-black text-slate-800">دستیار هوشمند جمنای (کل سایت)</h3>
+            <p class="text-[11px] text-slate-500">ثبت برش • افزودن قرقره • رهگیری و پاسخ هوشمند</p>
           </div>
         </div>
         <button onclick="closeVoiceModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm">✕</button>
       </div>
 
-      <div class="bg-gradient-to-l from-indigo-50 via-purple-50 to-pink-50 border border-indigo-100 rounded-2xl p-3.5 mb-4 text-[11px] text-slate-600 leading-relaxed">
-        <strong>مثال:</strong> «۲۷ متر برش از قرقره ۴×۱۶ که ۵۰۰/۶۵ خورده به اسم علی صلحی در تاریخ ۱۴۰۵/۱۰/۱۰ با شماره فاکتور ۱۷۱۸۱ با سر ۲۶۰ و ته ۰»
+      <div class="bg-gradient-to-l from-indigo-50 via-purple-50 to-pink-50 border border-indigo-100 rounded-2xl p-3 mb-4 text-[11px] text-slate-600 leading-relaxed">
+        <strong>مثال‌ها:</strong><br>
+        • «کابل دو در ۱۰ از یه قرقره ۵۰۰ متری ۱۰۰ متر برش بزن»<br>
+        • «یه قرقره ۴×۱۶ ۵۰۰ متری جدید اومد اضافه کن»<br>
+        • «۱۷۰ متر از ۲×۲۵ برای کی بریده شده؟ سر و تهش چیه؟»
       </div>
 
-      <div class="flex flex-col items-center gap-3 mb-4">
+      <div class="flex flex-col items-center gap-2.5 mb-4">
         <button id="voice-listen-btn" onclick="toggleVoiceListening()"
           class="w-16 h-16 rounded-full gemini-fab text-white flex items-center justify-center shadow-lg">
           <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -571,32 +574,29 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"></path>
           </svg>
         </button>
-        <div id="voice-status-text" class="text-xs font-bold text-slate-600">برای شروع صحبت روی میکروفون بزنید</div>
+        <div id="voice-status-text" class="text-xs font-bold text-slate-600 text-center">برای شروع صحبت روی میکروفون بزنید</div>
       </div>
 
       <div class="mb-3">
-        <label class="block text-[11px] font-bold text-slate-600 mb-1">متن شنیده‌شده (قابل ویرایش دستی):</label>
-        <textarea id="voice-transcript" rows="3" oninput="parseVoiceCommand(this.value)" placeholder="متن گفتار اینجا نمایش داده می‌شود یا می‌توانید دستی تایپ کنید..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-medium text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-      </div>
-
-      <div id="voice-parsed-box" class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs space-y-1.5 mb-4 hidden">
-        <div class="font-black text-indigo-900 mb-1">اطلاعات تشخیص داده‌شده:</div>
-        <div class="grid grid-cols-2 gap-x-3 gap-y-1.5">
-          <div><span class="text-slate-500">سایز کابل:</span> <strong id="vp-size" class="text-slate-800">-</strong></div>
-          <div><span class="text-slate-500">قرقره:</span> <strong id="vp-reel" class="text-slate-800">-</strong></div>
-          <div><span class="text-slate-500">متراژ برش:</span> <strong id="vp-len" class="text-rose-600 tabular-nums">-</strong></div>
-          <div><span class="text-slate-500">تاریخ خروج:</span> <strong id="vp-date" class="text-slate-800 tabular-nums">-</strong></div>
-          <div><span class="text-slate-500">سر / ته:</span> <strong id="vp-headtail" class="text-slate-800 tabular-nums">-</strong></div>
-          <div><span class="text-slate-500">فاکتور / خریدار:</span> <strong id="vp-note" class="text-slate-800">-</strong></div>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2">
-        <button onclick="executeVoiceCut(true)" id="voice-apply-btn" class="flex-1 bg-gradient-to-l from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm transition disabled:opacity-40" disabled>
-          ✅ ثبت مستقیم برش
+        <label class="block text-[11px] font-bold text-slate-600 mb-1">متن شنیده‌شده (یا تایپ دستی):</label>
+        <textarea id="voice-transcript" rows="2" placeholder="دستور یا سوال خود را بگویید یا بنویسید..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-medium text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        <button onclick="askGeminiAssistant()" id="voice-analyze-btn" class="mt-2 w-full bg-gradient-to-l from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm transition shadow">
+          ✨ تحلیل هوشمند با جمنای
         </button>
-        <button onclick="executeVoiceCut(false)" id="voice-fill-btn" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs sm:text-sm transition disabled:opacity-40" disabled>
-          📝 پر کردن فرم برش
+      </div>
+
+      <!-- باکس پاسخ یا پیش‌نمایش عملیات برای تأیید -->
+      <div id="voice-result-box" class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs space-y-2 mb-3 hidden">
+        <div id="voice-result-title" class="font-black text-indigo-900 text-sm"></div>
+        <div id="voice-result-body" class="text-slate-700 leading-relaxed whitespace-pre-line"></div>
+      </div>
+
+      <div id="voice-confirm-actions" class="hidden flex items-center gap-2">
+        <button onclick="confirmGeminiAction()" id="voice-confirm-btn" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm transition shadow">
+          ✅ تأیید و اجرا
+        </button>
+        <button onclick="cancelGeminiAction()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs sm:text-sm transition">
+          انصراف
         </button>
       </div>
     </div>
@@ -1487,10 +1487,13 @@
       `).join('');
     }
 
-    // ==================== دستیار صوتی هوش مصنوعی ====================
+    // ==================== دستیار هوشمند متصل به Google Gemini API ====================
+    const GEMINI_API_KEY = "AQ.Ab8RN6ILkDP9iP1V-X6jO-vAVMXmtxrPdnAJ08GRPy4AAd6IcA";
+    const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`;
+
     let voiceRecognition = null;
     let isListening = false;
-    let lastVoiceParsed = null;
+    let pendingGeminiAction = null;
 
     function openVoiceModal() {
       const modal = document.getElementById('voice-modal');
@@ -1521,20 +1524,23 @@
       const btn = document.getElementById('voice-listen-btn');
 
       if (!SpeechRec) {
-        statusEl.textContent = 'مرورگر از تشخیص صوت پشتیبانی نمی‌کند؛ متن را در کادر زیر تایپ کنید.';
+        statusEl.textContent = 'مرورگر از میکروفون پشتیبانی نمی‌کند؛ متن را تایپ کنید.';
         showToast('مرورگر از میکروفون پشتیبانی نمی‌کند', true);
         return;
       }
 
       if (isListening) {
         stopVoiceListening();
-        statusEl.textContent = 'توقف ضبط صدا';
+        statusEl.textContent = 'در حال ارسال به جمنای...';
+        if (document.getElementById('voice-transcript').value.trim()) {
+          askGeminiAssistant();
+        }
         return;
       }
 
       voiceRecognition = new SpeechRec();
       voiceRecognition.lang = 'fa-IR';
-      voiceRecognition.continuous = true;
+      voiceRecognition.continuous = false;
       voiceRecognition.interimResults = true;
 
       voiceRecognition.onstart = () => {
@@ -1548,9 +1554,7 @@
         for (let i = 0; i < event.results.length; i++) {
           finalStr += event.results[i][0].transcript + ' ';
         }
-        const txt = finalStr.trim();
-        document.getElementById('voice-transcript').value = txt;
-        parseVoiceCommand(txt);
+        document.getElementById('voice-transcript').value = finalStr.trim();
       };
 
       voiceRecognition.onerror = () => {
@@ -1560,8 +1564,9 @@
 
       voiceRecognition.onend = () => {
         stopVoiceListening();
-        if (document.getElementById('voice-transcript').value.trim()) {
-          statusEl.textContent = '✅ تحلیل گفتار انجام شد';
+        const txt = document.getElementById('voice-transcript').value.trim();
+        if (txt) {
+          askGeminiAssistant();
         }
       };
 
@@ -1572,133 +1577,170 @@
       }
     }
 
-    function parseVoiceCommand(rawText) {
-      const text = toEnDigits(rawText).replace(/ضربدر|در|x|×|\*/gi, 'x');
-      const box = document.getElementById('voice-parsed-box');
-      const applyBtn = document.getElementById('voice-apply-btn');
-      const fillBtn = document.getElementById('voice-fill-btn');
+    async function askGeminiAssistant() {
+      const userText = document.getElementById('voice-transcript').value.trim();
+      const statusEl = document.getElementById('voice-status-text');
+      const resultBox = document.getElementById('voice-result-box');
+      const resultTitle = document.getElementById('voice-result-title');
+      const resultBody = document.getElementById('voice-result-body');
+      const confirmActions = document.getElementById('voice-confirm-actions');
+      const analyzeBtn = document.getElementById('voice-analyze-btn');
 
-      if (!text.trim()) {
-        box.classList.add('hidden');
-        applyBtn.disabled = true;
-        fillBtn.disabled = true;
-        lastVoiceParsed = null;
+      if (!userText) {
+        showToast('لطفاً ابتدا چیزی بگویید یا بنویسید', true);
         return;
       }
 
-      // 1. تشخیص سایز کابل
-      let foundGroup = null;
-      const sizeMatch = text.match(/(\d)\s*x\s*(\d{1,3})/);
-      if (sizeMatch) {
-        const candidateId = `${sizeMatch[1]}x${sizeMatch[2]}`;
-        foundGroup = inventory.find(g => g.id === candidateId) || inventory.find(g => toEnDigits(g.name).includes(`${sizeMatch[1]}×${sizeMatch[2]}`));
-      }
-      if (!foundGroup) {
-        foundGroup = inventory.find(g => {
-          const gClean = toEnDigits(g.name).replace('کابل ', '').replace('×', 'x');
-          return text.includes(gClean);
+      pendingGeminiAction = null;
+      confirmActions.classList.add('hidden');
+      resultBox.classList.remove('hidden');
+      resultTitle.textContent = '⏳ در حال تحلیل هوشمند...';
+      resultBody.textContent = 'جمنای در حال بررسی موجودی انبار و تاریخچه برش‌ها است.';
+      statusEl.textContent = '⏳ در حال پردازش...';
+      analyzeBtn.disabled = true;
+
+      const invSummary = inventory.map(g => ({
+        id: g.id,
+        name: g.name,
+        reels: g.reels.map((r, i) => ({
+          reelNumber: i + 1,
+          initial: r.initial,
+          cuts: r.cuts || [],
+          remaining: getReelRem(r),
+          head: r.head || '',
+          tail: r.tail || '',
+          note: r.note || ''
+        }))
+      }));
+
+      const histSummary = historyLog.slice(0, 80).map(h => ({
+        sizeId: h.sizeId,
+        sizeName: h.sizeName,
+        reelNumber: h.reelIndex + 1,
+        cutLength: h.cutLength,
+        exitDate: h.exitDate || '',
+        head: h.head || '',
+        tail: h.tail || '',
+        note: h.note || ''
+      }));
+
+      const systemPrompt = `تو دستیار هوشمند یک انبار سیم و کابل هستی. کاربر به فارسی (ممکن است محاوره‌ای و با خطای تایپی گفتار به متن مثل "دو در ده" به جای ۲×۱۰) صحبت می‌کند.
+تاریخ امروز شمسی: ${getTodayFaDate()}
+
+موجودی فعلی انبار (شماره قرقره‌ها از ۱ شروع می‌شود):
+${JSON.stringify(invSummary)}
+
+تاریخچه برش‌ها:
+${JSON.stringify(histSummary)}
+
+دستور کاربر:
+"${userText}"
+
+وظیفه تو فقط برگرداندن یک JSON معتبر (بدون هیچ توضیح اضافی یا markdown) با یکی از این ساختارهاست:
+
+1) اگر کاربر می‌خواهد برش ثبت کند:
+{"action":"cut","sizeId":"2x10","reelIndex":0,"cutLength":100,"exitDate":"${getTodayFaDate()}","head":"","tail":"","note":"","summary":"متن فارسی دقیق برای پیش‌نمایش و تأیید کاربر"}
+(توجه: reelIndex از صفر شروع می‌شود؛ یعنی قرقره شماره ۱ برابر با 0 است. اگر گفت "قرقره ۵۰۰ متری" قرقره‌ای با initial=500 و مانده کافی انتخاب کن.)
+
+2) اگر کاربر می‌خواهد قرقره جدید اضافه کند:
+{"action":"add_reel","sizeId":"4x16","initial":500,"entryDate":"${getTodayFaDate()}","head":"","tail":"","note":"","summary":"متن فارسی دقیق برای پیش‌نمایش و تأیید کاربر"}
+
+3) اگر کاربر سوالی درباره برش‌ها، خریدار، تاریخ، سر و ته کابل، یا موجودی می‌پرسد:
+{"action":"answer","title":"عنوان کوتاه","answer":"پاسخ دقیق و کامل فارسی بر اساس داده‌های بالا"}`;
+
+      try {
+        const response = await fetch(GEMINI_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: systemPrompt }] }],
+            generationConfig: {
+              temperature: 0.1,
+              responseMimeType: "application/json"
+            }
+          })
         });
-      }
 
-      // 2. تشخیص متراژ برش
-      let cutLen = null;
-      const lenMatch = text.match(/(\d+(?:\.\d+)?)\s*(?:متر|متری)/);
-      if (lenMatch) cutLen = parseFloat(lenMatch[1]);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+        const parsed = JSON.parse(rawText.replace(/```json|```/g, '').trim());
 
-      // 3. تشخیص قرقره بر اساس برش‌های قبلی یا شماره قرقره
-      let reelIdx = 0;
-      if (foundGroup) {
-        const cutSeqMatch = text.match(/(\d{2,4}(?:\s*[\/]\s*\d{1,4})+)/);
-        if (cutSeqMatch) {
-          const seqNorm = cutSeqMatch[1].replace(/\s+/g, '');
-          const exactIdx = foundGroup.reels.findIndex(r => formatReelString(r).includes(seqNorm));
-          if (exactIdx !== -1) reelIdx = exactIdx;
+        if (parsed.action === 'cut') {
+          pendingGeminiAction = parsed;
+          const group = inventory.find(g => g.id === parsed.sizeId);
+          const reel = group && group.reels[parsed.reelIndex];
+          resultTitle.textContent = '✂️ پیش‌نمایش ثبت برش (نیاز به تأیید)';
+          resultBody.textContent = parsed.summary ||
+            `سایز: ${group ? group.name : parsed.sizeId}\nقرقره: ${toFaNum((parsed.reelIndex || 0) + 1)} (مانده فعلی: ${reel ? toFaNum(getReelRem(reel)) : '-'} متر)\nمتراژ برش: ${toFaNum(parsed.cutLength)} متر\nتاریخ خروج: ${parsed.exitDate || getTodayFaDate()}${parsed.head || parsed.tail ? `\nسر/ته: ${parsed.head || '-'} / ${parsed.tail || '-'}` : ''}${parsed.note ? `\nتوضیحات: ${parsed.note}` : ''}`;
+          confirmActions.classList.remove('hidden');
+          document.getElementById('voice-confirm-btn').textContent = '✅ تأیید و ثبت برش';
+          statusEl.textContent = 'لطفاً پیش‌نمایش را بررسی و تأیید کنید';
+        } else if (parsed.action === 'add_reel') {
+          pendingGeminiAction = parsed;
+          const group = inventory.find(g => g.id === parsed.sizeId);
+          resultTitle.textContent = '➕ پیش‌نمایش افزودن قرقره (نیاز به تأیید)';
+          resultBody.textContent = parsed.summary ||
+            `سایز: ${group ? group.name : parsed.sizeId}\nمتراژ اولیه: ${toFaNum(parsed.initial)} متر\nتاریخ ورود: ${parsed.entryDate || getTodayFaDate()}${parsed.note ? `\nتوضیحات: ${parsed.note}` : ''}`;
+          confirmActions.classList.remove('hidden');
+          document.getElementById('voice-confirm-btn').textContent = '✅ تأیید و افزودن قرقره';
+          statusEl.textContent = 'لطفاً پیش‌نمایش را بررسی و تأیید کنید';
         } else {
-          const numMatch = text.match(/قرقره\s*(?:شماره\s*)?(\d{1,2})/);
-          if (numMatch) {
-            const idx = parseInt(numMatch[1], 10) - 1;
-            if (idx >= 0 && idx < foundGroup.reels.length) reelIdx = idx;
-          } else if (cutLen) {
-            const fitIdx = foundGroup.reels.findIndex(r => getReelRem(r) >= cutLen);
-            if (fitIdx !== -1) reelIdx = fitIdx;
-          }
+          resultTitle.textContent = parsed.title || '💡 پاسخ هوشمند';
+          resultBody.textContent = parsed.answer || 'پاسخی یافت نشد.';
+          statusEl.textContent = '✅ پاسخ آماده است';
         }
+      } catch (err) {
+        resultTitle.textContent = '⚠️ خطا در ارتباط با هوش مصنوعی';
+        resultBody.textContent = `امکان ارتباط با API گوگل برقرار نشد (${err.message}). اتصال اینترنت یا معتبر بودن کلید API را بررسی کنید.`;
+        statusEl.textContent = 'خطا در پردازش';
+      } finally {
+        analyzeBtn.disabled = false;
       }
-
-      // 4. تشخیص تاریخ
-      const dateMatch = text.match(/(140\d[\/\-]\d{1,2}[\/\-]\d{1,2})/);
-      const exitDate = dateMatch ? toFaDigits(dateMatch[1].replace(/-/g, '/')) : getTodayFaDate();
-
-      // 5. تشخیص سر و ته کابل
-      const headMatch = text.match(/سر\s*(?:کابل\s*)?(\d+)/);
-      const tailMatch = text.match(/(?:ته|انتهای)\s*(?:کابل\s*)?(\d+)/);
-      const head = headMatch ? headMatch[1] : '';
-      const tail = tailMatch ? tailMatch[1] : '';
-
-      // 6. تشخیص فاکتور و خریدار
-      const invMatch = text.match(/فاکتور\s*(?:شماره\s*)?(\d+)/);
-      const buyerMatch = text.match(/(?:به اسم|نام خریدار|خریدار|مشتری)\s+([^\d,،]+?)(?=\s+(?:در تاریخ|تاریخ|با شماره|فاکتور|با سر|سر|ته|انتهای)|$)/);
-      const noteParts = [];
-      if (buyerMatch && buyerMatch[1].trim()) noteParts.push(`فروش به ${buyerMatch[1].trim()}`);
-      if (invMatch) noteParts.push(`فاکتور ${invMatch[1]}`);
-      const note = noteParts.join(' / ');
-
-      lastVoiceParsed = {
-        sizeId: foundGroup ? foundGroup.id : '',
-        sizeName: foundGroup ? foundGroup.name : 'تشخیص داده نشد',
-        reelIdx,
-        cutLen,
-        exitDate,
-        head,
-        tail,
-        note
-      };
-
-      box.classList.remove('hidden');
-      document.getElementById('vp-size').textContent = lastVoiceParsed.sizeName;
-      document.getElementById('vp-reel').textContent = foundGroup ? `قرقره ${toFaNum(reelIdx + 1)}` : '-';
-      document.getElementById('vp-len').textContent = cutLen ? `${toFaNum(cutLen)} متر` : '-';
-      document.getElementById('vp-date').textContent = exitDate;
-      document.getElementById('vp-headtail').textContent = (head || tail) ? `سر: ${head ? toFaDigits(head) : '-'} / ته: ${tail ? toFaDigits(tail) : '-'}` : '-';
-      document.getElementById('vp-note').textContent = note || '-';
-
-      const ready = Boolean(foundGroup && cutLen && cutLen > 0);
-      applyBtn.disabled = !ready;
-      fillBtn.disabled = !foundGroup;
     }
 
-    function executeVoiceCut(submitNow) {
-      if (!lastVoiceParsed || !lastVoiceParsed.sizeId) return;
-      if (submitNow) {
-        if (!lastVoiceParsed.cutLen) return;
-        const ok = applyCut(lastVoiceParsed.sizeId, lastVoiceParsed.reelIdx, lastVoiceParsed.cutLen, false, {
-          exitDate: lastVoiceParsed.exitDate,
-          head: lastVoiceParsed.head,
-          tail: lastVoiceParsed.tail,
-          note: lastVoiceParsed.note
+    function confirmGeminiAction() {
+      if (!pendingGeminiAction) return;
+      const act = pendingGeminiAction;
+
+      if (act.action === 'cut') {
+        const ok = applyCut(act.sizeId, Number(act.reelIndex), Number(act.cutLength), false, {
+          exitDate: act.exitDate || getTodayFaDate(),
+          head: act.head || '',
+          tail: act.tail || '',
+          note: act.note || ''
         });
         if (ok) {
           closeVoiceModal();
           switchTab('cut');
           renderHistory();
-          showToast(`برش صوتی ${toFaNum(lastVoiceParsed.cutLen)} متری با موفقیت ثبت شد!`);
+          showToast(`برش ${toFaNum(act.cutLength)} متری با تأیید شما ثبت شد!`);
         }
-      } else {
-        closeVoiceModal();
-        switchTab('cut');
-        document.getElementById('cut-size-select').value = lastVoiceParsed.sizeId;
-        renderSizePicker('cut-size-picker', 'cut-size-select', true);
-        populateCutReels();
-        document.getElementById('cut-reel-select').value = String(lastVoiceParsed.reelIdx);
-        renderCutReelPicker();
-        if (lastVoiceParsed.cutLen) document.getElementById('cut-length-input').value = lastVoiceParsed.cutLen;
-        if (lastVoiceParsed.exitDate) document.getElementById('cut-exit-date').value = lastVoiceParsed.exitDate;
-        if (lastVoiceParsed.head) document.getElementById('cut-head-input').value = lastVoiceParsed.head;
-        if (lastVoiceParsed.tail) document.getElementById('cut-tail-input').value = lastVoiceParsed.tail;
-        if (lastVoiceParsed.note) document.getElementById('cut-note-input').value = lastVoiceParsed.note;
-        updateCutPreview();
-        showToast('فرم برش با اطلاعات گفتاری پر شد');
+      } else if (act.action === 'add_reel') {
+        const group = inventory.find(g => g.id === act.sizeId);
+        if (group && act.initial > 0) {
+          const newReel = { initial: Number(act.initial), cuts: [] };
+          if (act.entryDate) newReel.entryDate = act.entryDate;
+          if (act.head) newReel.head = act.head;
+          if (act.tail) newReel.tail = act.tail;
+          if (act.note) newReel.note = act.note;
+          group.reels.push(newReel);
+          saveState();
+          renderDashboard();
+          populateAllSelects();
+          closeVoiceModal();
+          switchTab('dashboard');
+          showToast(`قرقره ${toFaNum(act.initial)} متری به ${group.name} اضافه شد!`);
+        }
       }
+      pendingGeminiAction = null;
+    }
+
+    function cancelGeminiAction() {
+      pendingGeminiAction = null;
+      document.getElementById('voice-confirm-actions').classList.add('hidden');
+      document.getElementById('voice-result-box').classList.add('hidden');
+      document.getElementById('voice-status-text').textContent = 'عملیات لغو شد. دوباره بگویید یا ویرایش کنید.';
     }
 
     function runSmartMatcher() {
