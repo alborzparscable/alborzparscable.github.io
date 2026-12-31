@@ -771,7 +771,7 @@
       if (saved.startsWith("http://") || saved.startsWith("https://")) {
         return saved;
       }
-      return `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(saved)}`;
+      return `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${encodeURIComponent(saved)}`;
     }
 
     function loadSettingsForm() {
@@ -1613,7 +1613,7 @@
       `).join('');
     }
 
-    // ==================== دستیار هوشمند متصل به Gemini API ====================
+    // ==================== دستیار هوشمند متصل به Gemini API از طریق گوگل شیت ====================
     let voiceRecognition = null;
     let isListening = false;
     let pendingGeminiAction = null;
@@ -1783,16 +1783,10 @@ ${JSON.stringify(histSummary)}
 {"action":"answer","title":"عنوان کوتاه","answer":"پاسخ دقیق و کامل فارسی بر اساس داده‌های بالا"}`;
 
       try {
-        const response = await fetch(endpoint, {
+        const response = await fetch(getSheetUrl(), {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: systemPrompt }] }],
-            generationConfig: {
-              temperature: 0.1,
-              responseMimeType: "application/json"
-            }
-          })
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'gemini', prompt: systemPrompt })
         });
 
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
