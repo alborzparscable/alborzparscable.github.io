@@ -88,9 +88,27 @@
     .modern-picker-card:active {
       transform: scale(0.98);
     }
+    /* استایل آیکون میکروفون شبیه جمنای */
+    .gemini-fab {
+      background: linear-gradient(135deg, #4285f4 0%, #9b72cb 50%, #d96570 100%);
+      box-shadow: 0 10px 25px -5px rgba(66, 133, 244, 0.55), 0 0 0 3px rgba(255, 255, 255, 0.85);
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+    }
+    .gemini-fab:hover {
+      transform: scale(1.06);
+      box-shadow: 0 14px 30px -5px rgba(155, 114, 203, 0.65), 0 0 0 4px rgba(255, 255, 255, 0.95);
+    }
+    .gemini-fab.listening {
+      animation: geminiPulse 1.4s infinite;
+    }
+    @keyframes geminiPulse {
+      0% { box-shadow: 0 0 0 0 rgba(155, 114, 203, 0.7), 0 10px 25px -5px rgba(66, 133, 244, 0.6); }
+      70% { box-shadow: 0 0 0 18px rgba(155, 114, 203, 0), 0 10px 25px -5px rgba(66, 133, 244, 0.6); }
+      100% { box-shadow: 0 0 0 0 rgba(155, 114, 203, 0), 0 10px 25px -5px rgba(66, 133, 244, 0.6); }
+    }
     @media print {
       body { background: #ffffff !important; padding: 0 !important; }
-      header, .no-print, .no-export, #tab-cut, #tab-matcher, #tab-add, #toast-box, #edit-modal, #reset-modal {
+      header, .no-print, .no-export, #tab-cut, #tab-track, #tab-matcher, #tab-add, #toast-box, #edit-modal, #edit-cut-modal, #reset-modal, #voice-fab, #voice-modal {
         display: none !important;
       }
       #tab-dashboard { display: block !important; }
@@ -112,7 +130,7 @@
     }
   </style>
 </head>
-<body class="min-h-screen pb-14">
+<body class="min-h-screen pb-24">
 
   <!-- نوار ناوبری و هدر اصلی اپلیکیشن -->
   <header class="bg-gradient-to-l from-[#0a1c2e] via-[#0f2942] to-[#163a5f] text-white shadow-lg sticky top-0 z-40">
@@ -143,6 +161,9 @@
         </button>
         <button onclick="switchTab('cut')" id="tab-btn-cut" class="tab-btn flex-1 md:flex-none whitespace-nowrap px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-white/90 hover:bg-white/10">
           ✂️ ثبت برش
+        </button>
+        <button onclick="switchTab('track')" id="tab-btn-track" class="tab-btn flex-1 md:flex-none whitespace-nowrap px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-white/90 hover:bg-white/10">
+          🔎 رهگیری برش
         </button>
         <button onclick="switchTab('matcher')" id="tab-btn-matcher" class="tab-btn flex-1 md:flex-none whitespace-nowrap px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-white/90 hover:bg-white/10">
           🧠 پیشنهاد هوشمند
@@ -229,14 +250,12 @@
           <p class="text-xs text-slate-500 mb-5">متراژ برش به صورت خودکار به انتهای رشته برش‌ها اضافه شده و از مانده کم می‌شود.</p>
 
           <form id="cut-form" onsubmit="handleCutSubmit(event)" class="space-y-4">
-            <!-- منوی مدرن انتخاب سایز کابل -->
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-2">۱. انتخاب سایز کابل</label>
               <select id="cut-size-select" onchange="populateCutReels()" class="hidden"></select>
               <div id="cut-size-picker" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
             </div>
 
-            <!-- منوی مدرن انتخاب قرقره -->
             <div>
               <div class="flex items-center justify-between mb-2">
                 <label class="block text-xs font-bold text-slate-700">۲. انتخاب قرقره (همراه با مانده فعلی)</label>
@@ -268,8 +287,8 @@
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1.5">توضیحات (اختیاری)</label>
-              <input type="text" id="cut-note-input" placeholder="نام مشتری، شماره فاکتور یا توضیح..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-medium text-slate-800 focus:ring-2 focus:ring-blue-500 outline-none" />
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">توضیحات (نام خریدار / شماره فاکتور)</label>
+              <input type="text" id="cut-note-input" placeholder="مثلاً: فروش به علی صلحی / فاکتور ۱۷۱۸۱" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-medium text-slate-800 focus:ring-2 focus:ring-blue-500 outline-none" />
             </div>
 
             <div id="cut-preview-box" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs space-y-1.5 hidden">
@@ -302,16 +321,84 @@
           <div class="flex items-center justify-between mb-4">
             <h2 class="text-lg font-black text-slate-800 flex items-center gap-2">
               <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">🕘</span>
-              تاریخچه آخرین برش‌ها
+              تاریخچه آخرین برش‌ها (قابل ویرایش)
             </h2>
             <button onclick="clearHistory()" class="text-xs font-semibold text-slate-500 hover:text-rose-600 transition">پاک کردن تاریخچه</button>
           </div>
-          <div id="cut-history-list" class="space-y-2.5 max-h-[600px] overflow-y-auto pl-1"></div>
+          <div id="cut-history-list" class="space-y-2.5 max-h-[640px] overflow-y-auto pl-1"></div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== تب ۳: پیشنهاددهنده هوشمند برش و ترکیب کلاف‌ها ==================== -->
+    <!-- ==================== تب ۳: رهگیری برش ==================== -->
+    <section id="tab-track" class="hidden fade-in">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 mb-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-lg font-black text-slate-800 flex items-center gap-2">
+              <span class="w-8 h-8 rounded-lg bg-cyan-100 text-cyan-700 flex items-center justify-center">🔎</span>
+              رهگیری حرفه‌ای برش‌ها
+            </h2>
+            <p class="text-xs text-slate-500 mt-1">جستجو و فیلتر سریع بر اساس متراژ برش، شماره فاکتور، نام خریدار یا تاریخ خروج</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2 text-center">
+              <div class="text-[10px] text-emerald-700 font-semibold">تعداد برش</div>
+              <div id="track-count-stat" class="text-sm font-black text-emerald-900 tabular-nums">۰</div>
+            </div>
+            <div class="bg-blue-50 border border-blue-200 rounded-xl px-3.5 py-2 text-center">
+              <div class="text-[10px] text-blue-700 font-semibold">جمع متراژ</div>
+              <div id="track-sum-stat" class="text-sm font-black text-blue-900 tabular-nums">۰ متر</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">متراژ برش (متر)</label>
+            <input type="text" id="track-filter-length" oninput="renderTrackResults()" placeholder="مثلاً: 27 یا 150" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 tabular-nums focus:ring-2 focus:ring-cyan-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">شماره فاکتور</label>
+            <input type="text" id="track-filter-invoice" oninput="renderTrackResults()" placeholder="مثلاً: 17181" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 tabular-nums focus:ring-2 focus:ring-cyan-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">نام خریدار / توضیحات</label>
+            <input type="text" id="track-filter-buyer" oninput="renderTrackResults()" placeholder="مثلاً: علی صلحی" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-cyan-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">تاریخ خروج</label>
+            <input type="text" id="track-filter-date" oninput="renderTrackResults()" placeholder="مثلاً: ۱۴۰۵/۱۰/۰۶" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 tabular-nums focus:ring-2 focus:ring-cyan-500 outline-none" />
+          </div>
+          <div class="flex items-end">
+            <button onclick="resetTrackFilters()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs transition">
+              پاک کردن فیلترها
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs font-extrabold">
+                <th class="py-3 px-3 text-center w-12">ردیف</th>
+                <th class="py-3 px-3 text-center">سایز / قرقره</th>
+                <th class="py-3 px-3 text-center">متراژ برش</th>
+                <th class="py-3 px-3 text-center">تاریخ خروج</th>
+                <th class="py-3 px-3 text-center">سر / ته کابل</th>
+                <th class="py-3 px-3 text-right">خریدار / فاکتور / توضیحات</th>
+                <th class="py-3 px-3 text-center w-24">عملیات</th>
+              </tr>
+            </thead>
+            <tbody id="track-results-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== تب ۴: پیشنهاددهنده هوشمند برش و ترکیب کلاف‌ها ==================== -->
     <section id="tab-matcher" class="hidden fade-in">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 mb-5">
         <h2 class="text-lg font-black text-slate-800 mb-1 flex items-center gap-2">
@@ -358,7 +445,7 @@
       </div>
     </section>
 
-    <!-- ==================== تب ۴: افزودن قرقره یا سایز جدید ==================== -->
+    <!-- ==================== تب ۵: افزودن قرقره یا سایز جدید ==================== -->
     <section id="tab-add" class="hidden fade-in">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
@@ -369,7 +456,6 @@
           <p class="text-xs text-slate-500 mb-5">یک قرقره تازه یا کلاف باقی‌مانده به یکی از سایزهای موجود اضافه کنید.</p>
 
           <form onsubmit="handleAddReel(event)" class="space-y-4">
-            <!-- منوی مدرن انتخاب سایز کابل -->
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-2">سایز کابل</label>
               <select id="add-reel-size-select" class="hidden"></select>
@@ -445,6 +531,112 @@
     </section>
 
   </main>
+
+  <!-- آیکون شناور میکروفون هوش مصنوعی (شبیه جمنای) پایین صفحه سمت راست -->
+  <button id="voice-fab" onclick="openVoiceModal()" title="دستیار صوتی ثبت برش"
+    class="no-print fixed bottom-5 right-5 z-50 w-14 h-14 rounded-full gemini-fab text-white flex items-center justify-center cursor-pointer">
+    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"></path>
+      <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"></path>
+    </svg>
+  </button>
+
+  <!-- مودال دستیار صوتی هوش مصنوعی -->
+  <div id="voice-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-5 sm:p-6 fade-in">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-full gemini-fab flex items-center justify-center text-white">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"></path>
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-base font-black text-slate-800">دستیار صوتی هوشمند برش</h3>
+            <p class="text-[11px] text-slate-500">با زبان ساده بگویید تا برش هوشمندانه ثبت شود</p>
+          </div>
+        </div>
+        <button onclick="closeVoiceModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm">✕</button>
+      </div>
+
+      <div class="bg-gradient-to-l from-indigo-50 via-purple-50 to-pink-50 border border-indigo-100 rounded-2xl p-3.5 mb-4 text-[11px] text-slate-600 leading-relaxed">
+        <strong>مثال:</strong> «۲۷ متر برش از قرقره ۴×۱۶ که ۵۰۰/۶۵ خورده به اسم علی صلحی در تاریخ ۱۴۰۵/۱۰/۱۰ با شماره فاکتور ۱۷۱۸۱ با سر ۲۶۰ و ته ۰»
+      </div>
+
+      <div class="flex flex-col items-center gap-3 mb-4">
+        <button id="voice-listen-btn" onclick="toggleVoiceListening()"
+          class="w-16 h-16 rounded-full gemini-fab text-white flex items-center justify-center shadow-lg">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"></path>
+          </svg>
+        </button>
+        <div id="voice-status-text" class="text-xs font-bold text-slate-600">برای شروع صحبت روی میکروفون بزنید</div>
+      </div>
+
+      <div class="mb-3">
+        <label class="block text-[11px] font-bold text-slate-600 mb-1">متن شنیده‌شده (قابل ویرایش دستی):</label>
+        <textarea id="voice-transcript" rows="3" oninput="parseVoiceCommand(this.value)" placeholder="متن گفتار اینجا نمایش داده می‌شود یا می‌توانید دستی تایپ کنید..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-medium text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+      </div>
+
+      <div id="voice-parsed-box" class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs space-y-1.5 mb-4 hidden">
+        <div class="font-black text-indigo-900 mb-1">اطلاعات تشخیص داده‌شده:</div>
+        <div class="grid grid-cols-2 gap-x-3 gap-y-1.5">
+          <div><span class="text-slate-500">سایز کابل:</span> <strong id="vp-size" class="text-slate-800">-</strong></div>
+          <div><span class="text-slate-500">قرقره:</span> <strong id="vp-reel" class="text-slate-800">-</strong></div>
+          <div><span class="text-slate-500">متراژ برش:</span> <strong id="vp-len" class="text-rose-600 tabular-nums">-</strong></div>
+          <div><span class="text-slate-500">تاریخ خروج:</span> <strong id="vp-date" class="text-slate-800 tabular-nums">-</strong></div>
+          <div><span class="text-slate-500">سر / ته:</span> <strong id="vp-headtail" class="text-slate-800 tabular-nums">-</strong></div>
+          <div><span class="text-slate-500">فاکتور / خریدار:</span> <strong id="vp-note" class="text-slate-800">-</strong></div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="executeVoiceCut(true)" id="voice-apply-btn" class="flex-1 bg-gradient-to-l from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm transition disabled:opacity-40" disabled>
+          ✅ ثبت مستقیم برش
+        </button>
+        <button onclick="executeVoiceCut(false)" id="voice-fill-btn" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs sm:text-sm transition disabled:opacity-40" disabled>
+          📝 پر کردن فرم برش
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال ویرایش برش قبلی -->
+  <div id="edit-cut-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 sm:p-6 fade-in">
+      <h3 class="text-base font-black text-slate-800 mb-4" id="edit-cut-modal-title">ویرایش برش ثبت‌شده</h3>
+      <form onsubmit="saveEditCut(event)" class="space-y-3.5">
+        <input type="hidden" id="ec-history-idx">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">متراژ برش (متر)</label>
+          <input type="number" id="ec-length" min="1" step="1" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-black tabular-nums outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">تاریخ خروج</label>
+          <input type="text" id="ec-exit-date" placeholder="مثلاً: ۱۴۰۵/۱۰/۰۶" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold tabular-nums outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">سر کابل</label>
+            <input type="text" id="ec-head" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold tabular-nums outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">ته کابل</label>
+            <input type="text" id="ec-tail" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold tabular-nums outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">توضیحات (نام خریدار / شماره فاکتور)</label>
+          <textarea id="ec-note" rows="2" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-medium outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+        </div>
+        <div class="flex items-center gap-2 pt-2">
+          <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-sm transition">ذخیره ویرایش برش</button>
+          <button type="button" onclick="closeEditCutModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-sm transition">انصراف</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- مودال ویرایش سریع قرقره -->
   <div id="edit-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
@@ -646,6 +838,10 @@
       }
     }
 
+    function toEnDigits(str) {
+      return String(str || '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+    }
+
     function getReelOut(reel) {
       return (reel.cuts || []).reduce((acc, v) => acc + Number(v || 0), 0);
     }
@@ -723,6 +919,7 @@
             renderDashboard();
             populateAllSelects();
             renderHistory();
+            renderTrackResults();
             if (statusEl) statusEl.textContent = '✓ همگام با گوگل شیت';
             if (showNotify) showToast('اطلاعات از گوگل شیت به‌روزرسانی شد');
             return;
@@ -757,7 +954,7 @@
     }
 
     function switchTab(tab) {
-      ['dashboard', 'cut', 'matcher', 'add'].forEach(t => {
+      ['dashboard', 'cut', 'track', 'matcher', 'add'].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
         const btn = document.getElementById(`tab-btn-${t}`);
         if (t === tab) {
@@ -772,6 +969,8 @@
         renderHistory();
         const exitEl = document.getElementById('cut-exit-date');
         if (exitEl && !exitEl.value) exitEl.value = getTodayFaDate();
+      } else if (tab === 'track') {
+        renderTrackResults();
       } else if (tab === 'matcher') {
         populateAllSelects();
       } else if (tab === 'add') {
@@ -779,20 +978,6 @@
         const entryEl = document.getElementById('add-reel-entry-date');
         if (entryEl && !entryEl.value) entryEl.value = getTodayFaDate();
       }
-    }
-
-    function renderReelMeta(reel) {
-      const parts = [];
-      if (reel.entryDate) parts.push(`ورود: ${toFaDigits(reel.entryDate)}`);
-      if (reel.head || reel.tail) {
-        const ht = [];
-        if (reel.head) ht.push(`سر: ${toFaDigits(reel.head)}`);
-        if (reel.tail) ht.push(`ته: ${toFaDigits(reel.tail)}`);
-        parts.push(ht.join(' | '));
-      }
-      if (reel.note) parts.push(reel.note);
-      if (parts.length === 0) return '';
-      return `<div class="text-[10px] text-slate-500 font-normal mt-0.5 leading-snug" dir="rtl">${parts.join(' • ')}</div>`;
     }
 
     function renderDashboard() {
@@ -812,13 +997,11 @@
           const outVal = getReelOut(reel);
           const remVal = getReelRem(reel);
           const isEmpty = remVal === 0;
-          const metaHtml = renderReelMeta(reel);
           return `
             <tr class="border-b border-slate-100 last:border-0 hover:bg-slate-50/90 transition ${isEmpty ? 'opacity-50 line-through' : ''}">
               <td class="py-2 px-2 text-center font-bold text-slate-600 text-xs sm:text-sm tabular-nums">${toFaNum(rIdx + 1)}</td>
               <td class="py-2 px-2 text-center font-semibold text-slate-800 text-xs sm:text-sm tabular-nums" dir="ltr">
                 <div>${toFaDigits(formatReelString(reel))}</div>
-                ${metaHtml}
               </td>
               <td class="py-2 px-2 text-center font-bold text-slate-600 text-xs sm:text-sm tabular-nums">${toFaNum(outVal)}</td>
               <td class="py-2 px-2 text-center font-black text-emerald-900 bg-emerald-100/80 text-xs sm:text-sm tabular-nums">${toFaNum(remVal)}</td>
@@ -1077,13 +1260,15 @@
         sizeName: group.name,
         reelIndex: rIdx,
         cutLength: length,
+        cutIndexInReel: deleted ? -1 : reel.cuts.length - 1,
         prevReel: prevReelBackup,
         wasDeleted: deleted
       });
-      if (historyLog.length > 40) historyLog.pop();
+      if (historyLog.length > 200) historyLog.pop();
 
       saveState();
       renderDashboard();
+      renderTrackResults();
       return true;
     }
 
@@ -1129,17 +1314,92 @@
         if (item.note) extraParts.push(item.note);
         return `
         <div class="flex items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3">
-          <div>
+          <div class="min-w-0 flex-1">
             <div class="text-xs sm:text-sm font-bold text-slate-800">
               ${item.sizeName} — قرقره ${toFaNum(item.reelIndex + 1)}
               <span class="text-rose-600 font-black mr-1">(-${toFaNum(item.cutLength)} متر)</span>
             </div>
-            <div class="text-[11px] text-slate-500 mt-0.5">ساعت ${item.time}${extraParts.length ? ' • ' + extraParts.join(' • ') : ''}${item.wasDeleted ? ' • قرقره تمام و حذف شد' : ''}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">ساعت ${item.time}${extraParts.length ? ' • ' + extraParts.join(' • ') : ''}${item.wasDeleted ? ' • قرقره تمام و حذف شد' : ''}</div>
           </div>
-          ${idx === 0 ? `<button onclick="undoLastCut()" class="text-xs bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold px-3 py-1.5 rounded-lg transition whitespace-nowrap">↩️ لغو برش</button>` : ''}
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="openEditCutModal(${idx})" class="text-xs bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold px-2.5 py-1.5 rounded-lg transition whitespace-nowrap">✏️ ویرایش</button>
+            ${idx === 0 ? `<button onclick="undoLastCut()" class="text-xs bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold px-2.5 py-1.5 rounded-lg transition whitespace-nowrap">↩️ لغو</button>` : ''}
+          </div>
         </div>
       `;
       }).join('');
+    }
+
+    function openEditCutModal(histIdx) {
+      const item = historyLog[histIdx];
+      if (!item) return;
+      document.getElementById('ec-history-idx').value = String(histIdx);
+      document.getElementById('edit-cut-modal-title').textContent = `ویرایش برش — ${item.sizeName} (قرقره ${toFaNum(item.reelIndex + 1)})`;
+      document.getElementById('ec-length').value = item.cutLength;
+      document.getElementById('ec-exit-date').value = item.exitDate || '';
+      document.getElementById('ec-head').value = item.head || '';
+      document.getElementById('ec-tail').value = item.tail || '';
+      document.getElementById('ec-note').value = item.note || '';
+      const modal = document.getElementById('edit-cut-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEditCutModal() {
+      const modal = document.getElementById('edit-cut-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveEditCut(e) {
+      e.preventDefault();
+      const idx = parseInt(document.getElementById('ec-history-idx').value, 10);
+      const item = historyLog[idx];
+      if (!item) return;
+
+      const newLen = parseFloat(document.getElementById('ec-length').value);
+      const newDate = document.getElementById('ec-exit-date').value.trim();
+      const newHead = document.getElementById('ec-head').value.trim();
+      const newTail = document.getElementById('ec-tail').value.trim();
+      const newNote = document.getElementById('ec-note').value.trim();
+
+      if (isNaN(newLen) || newLen <= 0) {
+        showToast('متراژ برش معتبر نیست', true);
+        return;
+      }
+
+      const oldLen = Number(item.cutLength);
+      const diff = newLen - oldLen;
+
+      if (diff !== 0 && !item.wasDeleted) {
+        const group = inventory.find(g => g.id === item.sizeId);
+        const reel = group && group.reels[item.reelIndex];
+        if (reel && Array.isArray(reel.cuts)) {
+          let targetCutIdx = (typeof item.cutIndexInReel === 'number' && item.cutIndexInReel >= 0 && reel.cuts[item.cutIndexInReel] == oldLen)
+            ? item.cutIndexInReel
+            : reel.cuts.lastIndexOf(oldLen);
+          if (targetCutIdx !== -1) {
+            reel.cuts[targetCutIdx] = newLen;
+          }
+          if (typeof reel.manualRem === 'number') {
+            reel.manualRem = Math.max(0, reel.manualRem - diff);
+          }
+        }
+      }
+
+      item.cutLength = newLen;
+      item.exitDate = newDate;
+      item.head = newHead;
+      item.tail = newTail;
+      item.note = newNote;
+
+      saveState();
+      renderDashboard();
+      populateCutReels();
+      renderHistory();
+      renderTrackResults();
+      closeEditCutModal();
+      showToast('ویرایش برش با موفقیت ذخیره شد');
     }
 
     function undoLastCut() {
@@ -1158,6 +1418,7 @@
       renderSizePicker('cut-size-picker', 'cut-size-select', true);
       populateCutReels();
       renderHistory();
+      renderTrackResults();
       showToast('آخرین برش لغو شد و موجودی برگشت');
     }
 
@@ -1165,7 +1426,279 @@
       historyLog = [];
       saveState();
       renderHistory();
+      renderTrackResults();
       showToast('تاریخچه پاک شد');
+    }
+
+    // ==================== رهگیری برش ====================
+    function resetTrackFilters() {
+      document.getElementById('track-filter-length').value = '';
+      document.getElementById('track-filter-invoice').value = '';
+      document.getElementById('track-filter-buyer').value = '';
+      document.getElementById('track-filter-date').value = '';
+      renderTrackResults();
+    }
+
+    function renderTrackResults() {
+      const tbody = document.getElementById('track-results-body');
+      const countEl = document.getElementById('track-count-stat');
+      const sumEl = document.getElementById('track-sum-stat');
+      if (!tbody) return;
+
+      const fLen = toEnDigits(document.getElementById('track-filter-length').value.trim());
+      const fInv = toEnDigits(document.getElementById('track-filter-invoice').value.trim()).toLowerCase();
+      const fBuyer = document.getElementById('track-filter-buyer').value.trim().toLowerCase();
+      const fDate = toEnDigits(document.getElementById('track-filter-date').value.trim());
+
+      const matched = historyLog
+        .map((item, idx) => ({ item, idx }))
+        .filter(({ item }) => {
+          const noteEn = toEnDigits(item.note || '').toLowerCase();
+          const noteRaw = (item.note || '').toLowerCase();
+          const dateEn = toEnDigits(item.exitDate || '');
+          if (fLen && String(item.cutLength) !== fLen && !String(item.cutLength).includes(fLen)) return false;
+          if (fInv && !noteEn.includes(fInv)) return false;
+          if (fBuyer && !noteRaw.includes(fBuyer) && !noteEn.includes(fBuyer)) return false;
+          if (fDate && !dateEn.includes(fDate)) return false;
+          return true;
+        });
+
+      const totalMeters = matched.reduce((acc, m) => acc + Number(m.item.cutLength || 0), 0);
+      if (countEl) countEl.textContent = toFaNum(matched.length);
+      if (sumEl) sumEl.textContent = `${toFaNum(totalMeters)} متر`;
+
+      if (matched.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="py-10 text-center text-xs text-slate-400">هیچ برشی مطابق با فیلترهای وارد شده پیدا نشد.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = matched.map(({ item, idx }, i) => `
+        <tr class="border-b border-slate-100 hover:bg-slate-50 transition text-xs">
+          <td class="py-2.5 px-3 text-center font-bold text-slate-500 tabular-nums">${toFaNum(i + 1)}</td>
+          <td class="py-2.5 px-3 text-center font-bold text-slate-800 whitespace-nowrap">${item.sizeName} • قرقره ${toFaNum(item.reelIndex + 1)}</td>
+          <td class="py-2.5 px-3 text-center font-black text-rose-600 tabular-nums whitespace-nowrap">${toFaNum(item.cutLength)} متر</td>
+          <td class="py-2.5 px-3 text-center font-semibold text-slate-700 tabular-nums whitespace-nowrap">${item.exitDate ? toFaDigits(item.exitDate) : '-'}</td>
+          <td class="py-2.5 px-3 text-center font-semibold text-slate-600 tabular-nums whitespace-nowrap">${(item.head || item.tail) ? `سر: ${item.head ? toFaDigits(item.head) : '-'} / ته: ${item.tail ? toFaDigits(item.tail) : '-'}` : '-'}</td>
+          <td class="py-2.5 px-3 text-right text-slate-700">${item.note || '<span class="text-slate-400">بدون توضیح</span>'}</td>
+          <td class="py-2.5 px-3 text-center">
+            <button onclick="openEditCutModal(${idx})" class="text-[11px] bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold px-2.5 py-1 rounded-lg transition">✏️ ویرایش</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // ==================== دستیار صوتی هوش مصنوعی ====================
+    let voiceRecognition = null;
+    let isListening = false;
+    let lastVoiceParsed = null;
+
+    function openVoiceModal() {
+      const modal = document.getElementById('voice-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('voice-status-text').textContent = 'برای شروع صحبت روی میکروفون بزنید';
+    }
+
+    function closeVoiceModal() {
+      stopVoiceListening();
+      const modal = document.getElementById('voice-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function stopVoiceListening() {
+      if (voiceRecognition && isListening) {
+        try { voiceRecognition.stop(); } catch (e) {}
+      }
+      isListening = false;
+      const btn = document.getElementById('voice-listen-btn');
+      if (btn) btn.classList.remove('listening');
+    }
+
+    function toggleVoiceListening() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const statusEl = document.getElementById('voice-status-text');
+      const btn = document.getElementById('voice-listen-btn');
+
+      if (!SpeechRec) {
+        statusEl.textContent = 'مرورگر از تشخیص صوت پشتیبانی نمی‌کند؛ متن را در کادر زیر تایپ کنید.';
+        showToast('مرورگر از میکروفون پشتیبانی نمی‌کند', true);
+        return;
+      }
+
+      if (isListening) {
+        stopVoiceListening();
+        statusEl.textContent = 'توقف ضبط صدا';
+        return;
+      }
+
+      voiceRecognition = new SpeechRec();
+      voiceRecognition.lang = 'fa-IR';
+      voiceRecognition.continuous = true;
+      voiceRecognition.interimResults = true;
+
+      voiceRecognition.onstart = () => {
+        isListening = true;
+        btn.classList.add('listening');
+        statusEl.textContent = '🎙️ در حال گوش دادن... صحبت کنید';
+      };
+
+      voiceRecognition.onresult = (event) => {
+        let finalStr = '';
+        for (let i = 0; i < event.results.length; i++) {
+          finalStr += event.results[i][0].transcript + ' ';
+        }
+        const txt = finalStr.trim();
+        document.getElementById('voice-transcript').value = txt;
+        parseVoiceCommand(txt);
+      };
+
+      voiceRecognition.onerror = () => {
+        stopVoiceListening();
+        statusEl.textContent = 'خطا در دریافت صدا؛ دسترسی میکروفون را بررسی کنید';
+      };
+
+      voiceRecognition.onend = () => {
+        stopVoiceListening();
+        if (document.getElementById('voice-transcript').value.trim()) {
+          statusEl.textContent = '✅ تحلیل گفتار انجام شد';
+        }
+      };
+
+      try {
+        voiceRecognition.start();
+      } catch (e) {
+        statusEl.textContent = 'امکان شروع میکروفون نبود';
+      }
+    }
+
+    function parseVoiceCommand(rawText) {
+      const text = toEnDigits(rawText).replace(/ضربدر|در|x|×|\*/gi, 'x');
+      const box = document.getElementById('voice-parsed-box');
+      const applyBtn = document.getElementById('voice-apply-btn');
+      const fillBtn = document.getElementById('voice-fill-btn');
+
+      if (!text.trim()) {
+        box.classList.add('hidden');
+        applyBtn.disabled = true;
+        fillBtn.disabled = true;
+        lastVoiceParsed = null;
+        return;
+      }
+
+      // 1. تشخیص سایز کابل
+      let foundGroup = null;
+      const sizeMatch = text.match(/(\d)\s*x\s*(\d{1,3})/);
+      if (sizeMatch) {
+        const candidateId = `${sizeMatch[1]}x${sizeMatch[2]}`;
+        foundGroup = inventory.find(g => g.id === candidateId) || inventory.find(g => toEnDigits(g.name).includes(`${sizeMatch[1]}×${sizeMatch[2]}`));
+      }
+      if (!foundGroup) {
+        foundGroup = inventory.find(g => {
+          const gClean = toEnDigits(g.name).replace('کابل ', '').replace('×', 'x');
+          return text.includes(gClean);
+        });
+      }
+
+      // 2. تشخیص متراژ برش
+      let cutLen = null;
+      const lenMatch = text.match(/(\d+(?:\.\d+)?)\s*(?:متر|متری)/);
+      if (lenMatch) cutLen = parseFloat(lenMatch[1]);
+
+      // 3. تشخیص قرقره بر اساس برش‌های قبلی یا شماره قرقره
+      let reelIdx = 0;
+      if (foundGroup) {
+        const cutSeqMatch = text.match(/(\d{2,4}(?:\s*[\/]\s*\d{1,4})+)/);
+        if (cutSeqMatch) {
+          const seqNorm = cutSeqMatch[1].replace(/\s+/g, '');
+          const exactIdx = foundGroup.reels.findIndex(r => formatReelString(r).includes(seqNorm));
+          if (exactIdx !== -1) reelIdx = exactIdx;
+        } else {
+          const numMatch = text.match(/قرقره\s*(?:شماره\s*)?(\d{1,2})/);
+          if (numMatch) {
+            const idx = parseInt(numMatch[1], 10) - 1;
+            if (idx >= 0 && idx < foundGroup.reels.length) reelIdx = idx;
+          } else if (cutLen) {
+            const fitIdx = foundGroup.reels.findIndex(r => getReelRem(r) >= cutLen);
+            if (fitIdx !== -1) reelIdx = fitIdx;
+          }
+        }
+      }
+
+      // 4. تشخیص تاریخ
+      const dateMatch = text.match(/(140\d[\/\-]\d{1,2}[\/\-]\d{1,2})/);
+      const exitDate = dateMatch ? toFaDigits(dateMatch[1].replace(/-/g, '/')) : getTodayFaDate();
+
+      // 5. تشخیص سر و ته کابل
+      const headMatch = text.match(/سر\s*(?:کابل\s*)?(\d+)/);
+      const tailMatch = text.match(/(?:ته|انتهای)\s*(?:کابل\s*)?(\d+)/);
+      const head = headMatch ? headMatch[1] : '';
+      const tail = tailMatch ? tailMatch[1] : '';
+
+      // 6. تشخیص فاکتور و خریدار
+      const invMatch = text.match(/فاکتور\s*(?:شماره\s*)?(\d+)/);
+      const buyerMatch = text.match(/(?:به اسم|نام خریدار|خریدار|مشتری)\s+([^\d,،]+?)(?=\s+(?:در تاریخ|تاریخ|با شماره|فاکتور|با سر|سر|ته|انتهای)|$)/);
+      const noteParts = [];
+      if (buyerMatch && buyerMatch[1].trim()) noteParts.push(`فروش به ${buyerMatch[1].trim()}`);
+      if (invMatch) noteParts.push(`فاکتور ${invMatch[1]}`);
+      const note = noteParts.join(' / ');
+
+      lastVoiceParsed = {
+        sizeId: foundGroup ? foundGroup.id : '',
+        sizeName: foundGroup ? foundGroup.name : 'تشخیص داده نشد',
+        reelIdx,
+        cutLen,
+        exitDate,
+        head,
+        tail,
+        note
+      };
+
+      box.classList.remove('hidden');
+      document.getElementById('vp-size').textContent = lastVoiceParsed.sizeName;
+      document.getElementById('vp-reel').textContent = foundGroup ? `قرقره ${toFaNum(reelIdx + 1)}` : '-';
+      document.getElementById('vp-len').textContent = cutLen ? `${toFaNum(cutLen)} متر` : '-';
+      document.getElementById('vp-date').textContent = exitDate;
+      document.getElementById('vp-headtail').textContent = (head || tail) ? `سر: ${head ? toFaDigits(head) : '-'} / ته: ${tail ? toFaDigits(tail) : '-'}` : '-';
+      document.getElementById('vp-note').textContent = note || '-';
+
+      const ready = Boolean(foundGroup && cutLen && cutLen > 0);
+      applyBtn.disabled = !ready;
+      fillBtn.disabled = !foundGroup;
+    }
+
+    function executeVoiceCut(submitNow) {
+      if (!lastVoiceParsed || !lastVoiceParsed.sizeId) return;
+      if (submitNow) {
+        if (!lastVoiceParsed.cutLen) return;
+        const ok = applyCut(lastVoiceParsed.sizeId, lastVoiceParsed.reelIdx, lastVoiceParsed.cutLen, false, {
+          exitDate: lastVoiceParsed.exitDate,
+          head: lastVoiceParsed.head,
+          tail: lastVoiceParsed.tail,
+          note: lastVoiceParsed.note
+        });
+        if (ok) {
+          closeVoiceModal();
+          switchTab('cut');
+          renderHistory();
+          showToast(`برش صوتی ${toFaNum(lastVoiceParsed.cutLen)} متری با موفقیت ثبت شد!`);
+        }
+      } else {
+        closeVoiceModal();
+        switchTab('cut');
+        document.getElementById('cut-size-select').value = lastVoiceParsed.sizeId;
+        renderSizePicker('cut-size-picker', 'cut-size-select', true);
+        populateCutReels();
+        document.getElementById('cut-reel-select').value = String(lastVoiceParsed.reelIdx);
+        renderCutReelPicker();
+        if (lastVoiceParsed.cutLen) document.getElementById('cut-length-input').value = lastVoiceParsed.cutLen;
+        if (lastVoiceParsed.exitDate) document.getElementById('cut-exit-date').value = lastVoiceParsed.exitDate;
+        if (lastVoiceParsed.head) document.getElementById('cut-head-input').value = lastVoiceParsed.head;
+        if (lastVoiceParsed.tail) document.getElementById('cut-tail-input').value = lastVoiceParsed.tail;
+        if (lastVoiceParsed.note) document.getElementById('cut-note-input').value = lastVoiceParsed.note;
+        updateCutPreview();
+        showToast('فرم برش با اطلاعات گفتاری پر شد');
+      }
     }
 
     function runSmartMatcher() {
@@ -1447,6 +1980,7 @@
       renderDashboard();
       populateAllSelects();
       renderHistory();
+      renderTrackResults();
       closeResetModal();
       showToast('موجودی به داده‌های اولیه (۱۰,۷۸۶ متر) بازنشانی شد');
     }
@@ -1480,6 +2014,7 @@
           renderDashboard();
           populateAllSelects();
           renderHistory();
+          renderTrackResults();
           showToast('پشتیبان با موفقیت بازیابی و ذخیره شد!');
         } catch (err) {
           showToast('فایل پشتیبان نامعتبر است', true);
@@ -1503,18 +2038,11 @@
           const outVal = getReelOut(reel);
           const remVal = getReelRem(reel);
           const rowBg = rIdx % 2 === 1 ? '#f8fafc' : '#ffffff';
-          const parts = [];
-          if (reel.entryDate) parts.push(`ورود: ${toFaDigits(reel.entryDate)}`);
-          if (reel.head) parts.push(`سر: ${toFaDigits(reel.head)}`);
-          if (reel.tail) parts.push(`ته: ${toFaDigits(reel.tail)}`);
-          if (reel.note) parts.push(reel.note);
-          const metaLine = parts.length ? `<div style="font-size:10px; color:#64748b; margin-top:2px; direction:rtl;">${parts.join(' • ')}</div>` : '';
           return `
             <tr style="background:${rowBg}; border-bottom:1px solid #e2e8f0;">
               <td style="padding:8px 10px; text-align:center; font-size:13px; font-weight:700; color:#334155; width:56px;">${toFaNum(rIdx + 1)}</td>
               <td style="padding:8px 10px; text-align:center; font-size:13px; font-weight:600; color:#1e293b; direction:ltr;">
                 <div>${toFaDigits(formatReelString(reel))}</div>
-                ${metaLine}
               </td>
               <td style="padding:8px 10px; text-align:center; font-size:13px; font-weight:700; color:#475569; width:76px;">${toFaNum(outVal)}</td>
               <td style="padding:8px 10px; text-align:center; font-size:14px; font-weight:900; color:#0f5132; background:#e6f4ea; width:76px;">${toFaNum(remVal)}</td>
@@ -1616,6 +2144,7 @@
         populateAllSelects();
         populateCutReels();
         renderHistory();
+        renderTrackResults();
         loadFromGoogleSheet();
       } catch (err) {
         console.error('Initialization error:', err);
