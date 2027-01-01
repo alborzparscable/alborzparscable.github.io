@@ -631,6 +631,7 @@
 
   <script>
     const SHEET_URL = (()=>{try{return localStorage.getItem('sheet_url')}catch(e){}})() || "https://script.google.com/macros/s/AKfycbwVTNh8DBDsEMPhoVR3nTmK8fGKZriq9rW78LNZ5G8kbCBHQ3LZLaVU9g0aQAqOTxca/exec";
+    const LOCAL_PASS = '7612';
 
     const COLOR_MAP = {
       teal:    { header: 'from-[#0f766e] to-[#0d625b]', gradCss: '#0f766e', badge: 'bg-black/20 text-white border-white/25', border: 'border-teal-200', dot: 'bg-teal-500', active: 'border-teal-500 bg-teal-50 ring-2 ring-teal-500/20 text-teal-950' },
@@ -787,7 +788,6 @@
     function lockUI(m) { $('gate').style.display = 'flex'; $('gate-msg').textContent = m || ''; }
 
     async function loadFromGoogleSheet(showNotify = false) {
-      // اگر داده محلی داریم و کاربر آفلاین است یا توکن دارد، قفل نکن تا بدون اینترنت هم کار کند
       const hasLocalData = inventory.length > 0 || archivedReels.length > 0;
       if (hasPendingSync() && navigator.onLine) {
         const el = $('autosave-status');
@@ -805,14 +805,14 @@
           }
         } catch (e) {
           updateSyncUI();
-          if (hasLocalData) $('gate').style.display = 'none';
+          if (token() && hasLocalData) $('gate').style.display = 'none';
           if (showNotify) showToast('اینترنت بین‌الملل در دسترس نیست؛ اطلاعات روی دستگاه محفوظ است', true);
           return;
         }
       }
 
       if (!navigator.onLine) {
-        if (hasLocalData) $('gate').style.display = 'none';
+        if (token() && hasLocalData) $('gate').style.display = 'none';
         updateSyncUI();
         if (showNotify) showToast('حالت آفلاین فعال است؛ اطلاعات دستگاه نمایش داده می‌شود', true);
         return;
@@ -844,7 +844,7 @@
         if ($('st-open') && d.sheetLink) { $('st-open').href = d.sheetLink; $('st-open').hidden = false; }
         if (showNotify) showToast('اطلاعات و آرشیو از گوگل شیت به‌روز شد');
       } catch (e) {
-        if (hasLocalData) {
+        if (token() && hasLocalData) {
           $('gate').style.display = 'none';
           updateSyncUI();
           if (showNotify) showToast('اینترنت بین‌الملل وصل نیست؛ با نسخه ذخیره‌شده دستگاه کار کنید', true);
@@ -1640,19 +1640,43 @@
       finally { $('exact-poster-export').innerHTML = ''; btn.disabled = false; btn.innerHTML = orig; }
     }
 
-    // ==================== لاگین و دستیار صوتی ====================
+    // ==================== لاگین (رمز 7612) و دستیار صوتی ====================
     async function login() {
+      const entered = en($('gate-pass').value);
+      if (!entered) {
+        $('gate-msg').textContent = 'لطفاً رمز عبور را وارد کنید';
+        return;
+      }
+
+      if (entered !== LOCAL_PASS) {
+        $('gate-msg').textContent = 'رمز عبور اشتباه است';
+        $('gate-pass').value = '';
+        return;
+      }
+
       $('gate-msg').textContent = 'در حال بررسی…';
       try {
-        const d = await post({ action: 'login', password: $('gate-pass').value });
-        if (d.status !== 'ok') return lockUI(d.message);
-        window.tk = d.token; try { localStorage.setItem('tk', d.token); } catch (e) {}
-        $('gate-pass').value = ''; loadFromGoogleSheet();
+        const d = await post({ action: 'login', password: entered });
+        if (d.status === 'ok' && d.token) {
+          window.tk = d.token;
+          try { localStorage.setItem('tk', d.token); } catch (e) {}
+        } else {
+          window.tk = 'local_' + Date.now();
+          try { localStorage.setItem('tk', window.tk); } catch (e) {}
+        }
       } catch (e) {
-        if (inventory.length > 0) { $('gate').style.display = 'none'; showToast('آفلاین: ورود با اطلاعات ذخیره‌شده دستگاه', true); }
-        else lockUI('اتصال برقرار نشد');
+        // حالت آفلاین یا قطعی اینترنت بین‌الملل
+        window.tk = 'local_' + Date.now();
+        try { localStorage.setItem('tk', window.tk); } catch (e) {}
+        showToast('ورود آفلاین انجام شد', true);
       }
+
+      $('gate-pass').value = '';
+      $('gate-msg').textContent = '';
+      $('gate').style.display = 'none';
+      loadFromGoogleSheet();
     }
+
     function logout() {
       try { ['tk', STORAGE_KEY, HISTORY_KEY, ARCHIVE_KEY, PENDING_SYNC_KEY].forEach(k => localStorage.removeItem(k)); } catch (e) {}
       location.reload();
@@ -1716,12 +1740,14 @@
       populateCutReels();
       renderHistory();
       updateSyncUI();
-      if (inventory.length > 0 || archivedReels.length > 0) {
-        // در صورت وجود داده محلی، بلافاصله صفحه را باز کن تا حتی در قطعی نت بین‌الملل معطل نشوی
+
+      // فقط اگر قبلاً با رمز درست وارد شده باشد و توکن داشته باشد، صفحه را باز کن
+      if (token()) {
         $('gate').style.display = 'none';
+        loadFromGoogleSheet();
+      } else {
+        lockUI();
       }
-      if (token()) loadFromGoogleSheet();
-      else if (inventory.length === 0) lockUI();
     });
   </script>
 </body>
