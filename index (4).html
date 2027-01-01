@@ -1,0 +1,1885 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مدیریت موجودی و برش قرقره‌های کابل</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { vazir: ['Vazirmatn', 'sans-serif'] },
+          colors: { navy: '#0f2942', navyDark: '#0a1c2e' }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { font-family: 'Vazirmatn', Tahoma, system-ui, sans-serif; box-sizing: border-box; }
+    body { background: #eef2f6; color: #1e293b; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    #poster-capture-area { background: #f4f6f9; border-radius: 16px; overflow: hidden; }
+    #exact-poster-export {
+      position: fixed; top: 0; left: -9999px; width: 1000px;
+      background: #f4f6f9; color: #1e293b; z-index: -1; direction: rtl;
+      font-family: 'Vazirmatn', Tahoma, sans-serif;
+    }
+    #exact-poster-export table { border-collapse: collapse; width: 100%; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 8px; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 8px; }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .toast-enter { animation: toastSlide 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes toastSlide { from { opacity: 0; transform: translate(-50%, 20px); } to { opacity: 1; transform: translate(-50%, 0); } }
+    .modern-picker-card { transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1); }
+    .modern-picker-card:active { transform: scale(0.98); }
+    @media print {
+      body { background: #ffffff !important; padding: 0 !important; }
+      header, .no-print, .no-export, #tab-cut, #tab-matcher, #tab-add, #tab-track, #tab-archive, #tab-settings, #toast-box, #edit-modal, #reset-modal, #mic, #ai, #gate {
+        display: none !important;
+      }
+      #tab-dashboard { display: block !important; }
+      main { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+      #poster-capture-area { box-shadow: none !important; border: none !important; border-radius: 0 !important; }
+      #poster-grid { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 16px !important; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16">
+
+  <!-- هدر و نوار ناوبری -->
+  <header class="bg-gradient-to-l from-[#0a1c2e] via-[#0f2942] to-[#163a5f] text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-3 w-full md:w-auto justify-between md:justify-start">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shadow-inner">
+            <svg class="w-6 h-6 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9"></circle>
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M12 3v6M12 15v6M3 12h6M15 12h6"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">مدیریت موجودی و برش کابل</h1>
+            <p id="autosave-status" class="text-[11px] text-emerald-300 font-medium transition-opacity duration-300">⏳ در حال بارگذاری...</p>
+          </div>
+        </div>
+        <div class="md:hidden bg-emerald-500/20 border border-emerald-400/40 rounded-xl px-3 py-1.5 text-center">
+          <div class="text-[10px] text-emerald-200">موجودی کل</div>
+          <div id="header-total-mobile" class="text-sm font-black text-white tabular-nums">۰ متر</div>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1 bg-white/10 p-1 rounded-xl w-full md:w-auto overflow-x-auto">
+        <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="tab-btn flex-1 md:flex-none whitespace-nowrap px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-white text-[#0f2942] shadow">📊 موجودی</button>
+        <button onclick="switchTab('cut')" id="tab-btn-cut" class="tab-btn flex-1 md:flex-none whitespace-nowrap px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-white/90 hover:bg-white/10">✂️ ثبت برش</button>
+        <button onclick="switchTab('matcher')" id="tab-btn-matcher" class="tab-btn flex-1 md:flex-none whitespace-nowrap px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-white/90 hover:bg-white/10">🧠 پیشنهاد هوشمند</button>
+        <button onclick="switchTab('add')" id="tab-btn-add" class="tab-btn flex-1 md:flex-none whitespace-nowrap px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-white/90 hover:bg-white/10">➕ افزودن قرقره</button>
+        <button onclick="switchTab('track')" id="tab-btn-track" class="tab-btn flex-1 md:flex-none whitespace-nowrap px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-white/90 hover:bg-white/10">🔎 رهگیری برش</button>
+        <button onclick="switchTab('archive')" id="tab-btn-archive" class="tab-btn flex-1 md:flex-none whitespace-nowrap px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-white/90 hover:bg-white/10">📦 آرشیو</button>
+        <button onclick="switchTab('settings')" id="tab-btn-settings" class="tab-btn flex-1 md:flex-none whitespace-nowrap px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-white/90 hover:bg-white/10">⚙️ تنظیمات</button>
+      </nav>
+
+      <div class="hidden md:flex items-center gap-2 bg-white/10 border border-white/20 rounded-xl px-4 py-2">
+        <span class="text-xs text-slate-200">کل موجودی انبار:</span>
+        <span id="header-total-desktop" class="text-base font-black text-emerald-300 tabular-nums">۰ متر</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-3 sm:px-4 mt-5">
+
+    <!-- بنر هشدار آفلاین (فقط وقتی تغییرات ارسال‌نشده وجود دارد) -->
+    <div id="offline-banner" class="hidden no-print mb-4 bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+      <div class="text-xs sm:text-sm font-bold flex items-center gap-2">
+        <span>🟠</span>
+        <span id="offline-banner-text">تغییرات جدید روی همین دستگاه ذخیره شده‌اند و در انتظار اتصال به اینترنت بین‌الملل هستند.</span>
+      </div>
+      <button onclick="loadFromGoogleSheet(true)" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl transition">تلاش برای همگام‌سازی</button>
+    </div>
+
+    <!-- ==================== تب ۱: داشبورد و صورت موجودی ==================== -->
+    <section id="tab-dashboard" class="fade-in">
+      <div class="no-print flex flex-wrap items-center justify-between gap-3 mb-4 bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200">
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="exportPosterImage()" id="export-btn" class="inline-flex items-center gap-2 bg-gradient-to-l from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow transition active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+            </svg>
+            خروجی تصویر (PNG)
+          </button>
+          <button onclick="window.print()" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl shadow transition active:scale-95">🖨️ چاپ / PDF</button>
+          <button onclick="switchTab('cut')" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition">✂️ ثبت برش جدید</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="loadFromGoogleSheet(true)" class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-3 py-2 rounded-xl transition">🔄 همگام‌سازی الان</button>
+          <button onclick="exportBackupJSON()" class="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-3 py-2 rounded-xl transition">💾 پشتیبان (JSON)</button>
+          <label class="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 px-3 py-2 rounded-xl transition cursor-pointer">
+            📂 بازیابی فایل
+            <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+          </label>
+        </div>
+      </div>
+
+      <div id="poster-capture-area" class="shadow-md border border-slate-200">
+        <div class="bg-gradient-to-l from-[#0a1c2e] via-[#0f2942] to-[#1a3f66] text-white px-5 sm:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="text-center sm:text-right">
+            <h2 class="text-2xl sm:text-3xl font-black tracking-tight">صورت موجودی کابل‌ها</h2>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1" id="poster-date-label">به‌روزرسانی شده</p>
+          </div>
+          <div class="bg-teal-500/20 border-2 border-teal-400/50 rounded-2xl px-5 py-2.5 flex items-center gap-3 shadow-inner">
+            <span class="text-xs sm:text-sm font-semibold text-teal-100">کل موجودی انبار:</span>
+            <span id="poster-grand-total" class="text-xl sm:text-2xl font-black text-white tabular-nums">۰ متر</span>
+          </div>
+        </div>
+
+        <div class="p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-2 gap-5 items-start" id="poster-grid">
+          <div id="poster-col-right" class="flex flex-col gap-5"></div>
+          <div id="poster-col-left" class="flex flex-col gap-5"></div>
+        </div>
+
+        <div class="px-6 py-3 bg-slate-200/70 text-center text-[11px] text-slate-500 font-medium border-t border-slate-300/60">
+          سیستم مدیریت موجودی و برش قرقره‌های کابل • ذخیره خودکار آفلاین و همگام‌سازی ابری
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== تب ۲: ثبت برش جدید ==================== -->
+    <section id="tab-cut" class="hidden fade-in">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 h-fit">
+          <h2 class="text-lg font-black text-slate-800 mb-1 flex items-center gap-2">
+            <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center">✂️</span>
+            ثبت برش جدید از قرقره
+          </h2>
+          <p class="text-xs text-slate-500 mb-5">متراژ برش به صورت خودکار به انتهای رشته برش‌ها اضافه شده و از مانده کم می‌شود.</p>
+
+          <form id="cut-form" onsubmit="handleCutSubmit(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-2">۱. انتخاب سایز کابل</label>
+              <select id="cut-size-select" onchange="populateCutReels()" class="hidden"></select>
+              <div id="cut-size-picker" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label class="block text-xs font-bold text-slate-700">۲. انتخاب قرقره (همراه با مانده فعلی)</label>
+                <span id="cut-reel-count-badge" class="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full"></span>
+              </div>
+              <select id="cut-reel-select" onchange="updateCutPreview()" class="hidden"></select>
+              <div id="cut-reel-picker" class="space-y-2 max-h-60 overflow-y-auto pl-1 pr-0.5"></div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">۳. متراژ برش (متر)</label>
+              <input type="number" id="cut-length-input" oninput="updateCutPreview()" min="1" step="1" required placeholder="مثلاً: 120" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-base font-black text-slate-800 tabular-nums focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">۴. تاریخ خروج</label>
+              <input type="text" id="cut-exit-date" placeholder="مثلاً: ۱۴۰۵/۱۰/۰۶" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 tabular-nums focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">سر کابل (اختیاری)</label>
+                <input type="text" id="cut-head-input" placeholder="مثلاً: ۵۰۰" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 tabular-nums focus:ring-2 focus:ring-blue-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">ته کابل (اختیاری)</label>
+                <input type="text" id="cut-tail-input" placeholder="مثلاً: ۳۸۰" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 tabular-nums focus:ring-2 focus:ring-blue-500 outline-none" />
+              </div>
+            </div>
+
+            <div class="xf">
+              <label class="block text-xs font-bold text-slate-700">نام خریدار<input id="cut-buyer" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm"></label>
+              <label class="block text-xs font-bold text-slate-700">شماره فاکتور<input id="cut-invoice" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm tabular-nums"></label>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">توضیحات (اختیاری)</label>
+              <input type="text" id="cut-note-input" placeholder="نام مشتری، شماره فاکتور یا توضیح..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-medium text-slate-800 focus:ring-2 focus:ring-blue-500 outline-none" />
+            </div>
+
+            <div id="cut-preview-box" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs space-y-1.5 hidden">
+              <div class="flex justify-between"><span class="text-slate-500">مانده فعلی قرقره:</span><span id="preview-current-rem" class="font-bold text-slate-700 tabular-nums">۰ متر</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">متراژ برش جدید:</span><span id="preview-cut-len" class="font-bold text-rose-600 tabular-nums">۰ متر</span></div>
+              <div class="border-t border-slate-200 pt-1.5 flex justify-between text-sm"><span class="font-bold text-slate-700">مانده پس از برش:</span><span id="preview-after-rem" class="font-black text-emerald-700 tabular-nums">۰ متر</span></div>
+            </div>
+
+            <label class="flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer select-none">
+              <input type="checkbox" id="cut-auto-delete" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500">
+              <span>اگر مانده قرقره صفر شد، به صورت خودکار به <strong>آرشیو</strong> منتقل شود</span>
+            </label>
+
+            <button type="submit" class="w-full bg-gradient-to-l from-[#0f2942] to-blue-700 hover:from-[#163a5f] hover:to-blue-800 text-white font-bold py-3 rounded-xl shadow transition active:scale-[0.98]">
+              ثبت برش و کسر از موجودی
+            </button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-black text-slate-800 flex items-center gap-2">
+              <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">🕘</span>
+              تاریخچه آخرین برش‌ها
+            </h2>
+            <button onclick="clearHistory()" class="text-xs font-semibold text-slate-500 hover:text-rose-600 transition">پاک کردن تاریخچه</button>
+          </div>
+          <div id="cut-history-list" class="space-y-2.5 max-h-[600px] overflow-y-auto pl-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== تب ۳: پیشنهاددهنده هوشمند ==================== -->
+    <section id="tab-matcher" class="hidden fade-in space-y-5">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-lg font-black text-slate-800 flex items-center gap-2">
+              <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 text-white flex items-center justify-center shadow-sm">🧠</span>
+              پیشنهاددهنده هوشمند برش و جفت‌سازی کلاف‌ها
+            </h2>
+            <p class="text-xs text-slate-500 mt-1">سایز را انتخاب کنید و یک یا چند متراژ سفارش بدهید تا بهترین قرقره‌ها و <strong>ترکیب‌های ۲تایی و ۳تایی</strong> با کمترین پرت پیدا شوند.</p>
+          </div>
+          <button type="button" onclick="clearMatcher()" class="self-start sm:self-auto text-xs font-bold text-slate-500 hover:text-rose-600 bg-slate-100 hover:bg-rose-50 px-3 py-2 rounded-xl transition">پاک کردن فرم</button>
+        </div>
+
+        <div class="mb-5">
+          <label class="block text-xs font-bold text-slate-700 mb-2">۱. انتخاب سایز کابل</label>
+          <select id="matcher-size-select" class="hidden"></select>
+          <div id="matcher-size-picker" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-2"></div>
+        </div>
+
+        <div class="bg-slate-50/80 border border-slate-200 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-col md:flex-row items-stretch md:items-end gap-3">
+            <div class="flex-1">
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">۲. متراژهای مورد نیاز (با کاما، + یا فاصله جدا کنید)</label>
+              <input type="text" id="matcher-lengths-input" oninput="updateMatcherChips()" placeholder="مثلاً: 200, 300 یا 120 + 80 + 150"
+                class="w-full bg-white border border-slate-300 rounded-xl px-4 py-3 text-sm sm:text-base font-black text-slate-800 tabular-nums focus:ring-2 focus:ring-indigo-500 outline-none"
+                onkeydown="if(event.key==='Enter') runSmartMatcher()" />
+            </div>
+            <button onclick="runSmartMatcher()" class="md:w-52 bg-gradient-to-l from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-extrabold py-3 px-5 rounded-xl shadow-md transition active:scale-[0.98] text-sm">🔍 تحلیل هوشمند</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5 pt-1">
+            <span class="text-[11px] font-bold text-slate-500 ml-1">افزودن سریع:</span>
+            <button type="button" onclick="appendMatcherLen(50)" class="text-[11px] font-bold bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 px-2.5 py-1 rounded-lg transition tabular-nums">+۵۰</button>
+            <button type="button" onclick="appendMatcherLen(100)" class="text-[11px] font-bold bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 px-2.5 py-1 rounded-lg transition tabular-nums">+۱۰۰</button>
+            <button type="button" onclick="appendMatcherLen(150)" class="text-[11px] font-bold bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 px-2.5 py-1 rounded-lg transition tabular-nums">+۱۵۰</button>
+            <button type="button" onclick="appendMatcherLen(200)" class="text-[11px] font-bold bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 px-2.5 py-1 rounded-lg transition tabular-nums">+۲۰۰</button>
+            <button type="button" onclick="appendMatcherLen(300)" class="text-[11px] font-bold bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 px-2.5 py-1 rounded-lg transition tabular-nums">+۳۰۰</button>
+            <button type="button" onclick="appendMatcherLen(400)" class="text-[11px] font-bold bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 px-2.5 py-1 rounded-lg transition tabular-nums">+۴۰۰</button>
+            <button type="button" onclick="appendMatcherLen(500)" class="text-[11px] font-bold bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 px-2.5 py-1 rounded-lg transition tabular-nums">+۵۰۰</button>
+          </div>
+          <div id="matcher-chips" class="flex flex-wrap gap-1.5 min-h-[24px]"></div>
+        </div>
+      </div>
+
+      <div id="matcher-summary-bar" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white border border-slate-200 rounded-2xl p-3.5 text-center shadow-xs">
+          <div class="text-[11px] font-semibold text-slate-500">جمع کل سفارش</div>
+          <div id="ms-order-sum" class="text-lg font-black text-indigo-700 tabular-nums mt-0.5">۰ متر</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-3.5 text-center shadow-xs">
+          <div class="text-[11px] font-semibold text-slate-500">قرقره‌های دارای موجودی</div>
+          <div id="ms-reels-count" class="text-lg font-black text-slate-800 tabular-nums mt-0.5">۰ عدد</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-3.5 text-center shadow-xs">
+          <div class="text-[11px] font-semibold text-slate-500">بیشترین مانده تکی</div>
+          <div id="ms-max-reel" class="text-lg font-black text-emerald-700 tabular-nums mt-0.5">۰ متر</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-3.5 text-center shadow-xs">
+          <div class="text-[11px] font-semibold text-slate-500">مجموع مانده سایز</div>
+          <div id="ms-size-total" class="text-lg font-black text-blue-700 tabular-nums mt-0.5">۰ متر</div>
+        </div>
+      </div>
+
+      <div id="matcher-results" class="grid grid-cols-1 lg:grid-cols-2 gap-5 hidden">
+        <div class="bg-white rounded-2xl shadow-sm border border-indigo-200 p-5">
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="text-base font-black text-indigo-950 flex items-center gap-2">✨ ترکیب هوشمند ۲ یا ۳ کلاف روی یک قرقره</h3>
+            <span id="matcher-combo-badge" class="text-[10px] font-bold bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-full hidden"></span>
+          </div>
+          <p class="text-[11px] text-slate-500 mb-3">ترکیب‌هایی که جمع آن‌ها دقیقاً برابر یا با اختلاف حداکثر ۲۵ متر به مانده یک قرقره نزدیک است:</p>
+          <div id="matcher-combos-list" class="space-y-3"></div>
+        </div>
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <h3 class="text-base font-black text-slate-800 mb-1 flex items-center gap-2">🎯 نزدیک‌ترین قرقره به هر متراژ</h3>
+          <p class="text-[11px] text-slate-500 mb-3">برای هر متراژ وارد شده، بهترین قرقره‌ها به ترتیب کمترین پرت نمایش داده می‌شوند:</p>
+          <div id="matcher-singles-list" class="space-y-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== تب ۴: رهگیری برش ==================== -->
+    <section id="tab-track" class="hidden fade-in space-y-5">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-lg font-black text-slate-800 flex items-center gap-2">
+              <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 text-white flex items-center justify-center shadow-sm">🔎</span>
+              رهگیری هوشمند برش‌ها
+            </h2>
+            <p class="text-xs text-slate-500 mt-1">جستجو و فیلتر لحظه‌ای بر اساس خریدار، شماره فاکتور، متراژ و بازه تاریخ</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="quickTrackDate('today')" class="text-[11px] font-bold bg-cyan-50 hover:bg-cyan-100 text-cyan-800 border border-cyan-200 px-3 py-1.5 rounded-xl transition">📅 امروز</button>
+            <button type="button" onclick="quickTrackDate('all')" class="text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-xl transition">همه تاریخ‌ها</button>
+            <button type="button" onclick="resetTrackFilters()" class="text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-1.5 rounded-xl transition">پاک کردن فیلترها</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 mb-4">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-center">
+            <div class="text-[10px] sm:text-xs font-bold text-emerald-700">تعداد برش</div>
+            <div id="tr-stat-count" class="text-base sm:text-xl font-black text-emerald-950 tabular-nums mt-0.5">۰</div>
+          </div>
+          <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3 text-center">
+            <div class="text-[10px] sm:text-xs font-bold text-blue-700">جمع متراژ</div>
+            <div id="tr-stat-sum" class="text-base sm:text-xl font-black text-blue-950 tabular-nums mt-0.5">۰ متر</div>
+          </div>
+          <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-3 text-center">
+            <div class="text-[10px] sm:text-xs font-bold text-indigo-700">میانگین برش</div>
+            <div id="tr-stat-avg" class="text-base sm:text-xl font-black text-indigo-950 tabular-nums mt-0.5">۰ متر</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 bg-slate-50/80 border border-slate-200 rounded-2xl p-3.5">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">متراژ برش (متر)</label>
+            <input id="tr-len" oninput="track()" placeholder="مثلاً: 150" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-800 tabular-nums focus:ring-2 focus:ring-cyan-500 outline-none">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">شماره فاکتور</label>
+            <input id="tr-inv" oninput="track()" placeholder="مثلاً: 17181" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-800 tabular-nums focus:ring-2 focus:ring-cyan-500 outline-none">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">نام خریدار / توضیح</label>
+            <input id="tr-buy" oninput="track()" placeholder="مثلاً: رضایی" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-800 focus:ring-2 focus:ring-cyan-500 outline-none">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">از تاریخ</label>
+            <input id="tr-from" oninput="track()" placeholder="۱۴۰۵/۱۰/۰۱" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 tabular-nums focus:ring-2 focus:ring-cyan-500 outline-none">
+          </div>
+          <div class="col-span-2 sm:col-span-1">
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">تا تاریخ</label>
+            <input id="tr-to" oninput="track()" placeholder="۱۴۰۵/۱۰/۳۰" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 tabular-nums focus:ring-2 focus:ring-cyan-500 outline-none">
+          </div>
+        </div>
+      </div>
+
+      <div id="tr-res" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ==================== تب ۵: آرشیو قرقره‌های تمام‌شده ==================== -->
+    <section id="tab-archive" class="hidden fade-in space-y-5">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-lg font-black text-slate-800 flex items-center gap-2">
+              <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-slate-600 to-slate-800 text-white flex items-center justify-center shadow-sm">📦</span>
+              آرشیو قرقره‌های تمام‌شده
+            </h2>
+            <p class="text-xs text-slate-500 mt-1">سابقه کامل تمام قرقره‌های صفرشده یا حذف‌شده همراه با لیست دقیق برش‌ها، خریدارها و فاکتورها</p>
+          </div>
+          <button type="button" onclick="resetArchiveFilters()" class="self-start sm:self-auto text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-xl transition">پاک کردن جستجو</button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mb-4">
+          <div class="bg-slate-100 border border-slate-200 rounded-2xl p-3 text-center">
+            <div class="text-[10px] sm:text-xs font-bold text-slate-600">تعداد قرقره آرشیوشده</div>
+            <div id="ar-stat-count" class="text-base sm:text-xl font-black text-slate-900 tabular-nums mt-0.5">۰</div>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-center">
+            <div class="text-[10px] sm:text-xs font-bold text-emerald-700">کل متراژ اولیه‌ی آرشیو</div>
+            <div id="ar-stat-total" class="text-base sm:text-xl font-black text-emerald-950 tabular-nums mt-0.5">۰ متر</div>
+          </div>
+          <div class="col-span-2 sm:col-span-1 bg-blue-50 border border-blue-200 rounded-2xl p-3 text-center">
+            <div class="text-[10px] sm:text-xs font-bold text-blue-700">مجموع برش‌های ثبت‌شده</div>
+            <div id="ar-stat-cuts" class="text-base sm:text-xl font-black text-blue-950 tabular-nums mt-0.5">۰ برش</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50/80 border border-slate-200 rounded-2xl p-3.5">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">جستجو در نام سایز، خریدار، فاکتور یا توضیحات</label>
+            <input id="ar-search" oninput="renderArchive()" placeholder="مثلاً: رضایی یا 17181 یا ۲×۱۶" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-slate-500 outline-none">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">فیلتر بر اساس سایز کابل</label>
+            <select id="ar-size-filter" onchange="renderArchive()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-800 focus:ring-2 focus:ring-slate-500 outline-none">
+              <option value="">همه سایزها</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="ar-list" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== تب ۶: تنظیمات ==================== -->
+    <section id="tab-settings" class="hidden fade-in xc">
+      <h2>تنظیمات</h2>
+      <label>لینک اتصال Google Sheet (Apps Script) — فقط این دستگاه<input id="st-url" dir="ltr"></label>
+      <button class="xb p" onclick="saveUrl()">ذخیره لینک</button> <a id="st-open" class="xb" target="_blank" hidden>باز کردن شیت</a>
+      <label>کلید Gemini API — برای همه دستگاه‌ها<input id="st-key" type="password" dir="ltr" placeholder="کلید جدید"></label>
+      <p id="st-key-now" class="text-xs text-slate-500"></p>
+      <button class="xb p" onclick="saveKey()">ذخیره کلید</button> <button class="xb" onclick="logout()">خروج از حساب</button>
+    </section>
+
+    <!-- ==================== تب ۷: افزودن قرقره و سایز ==================== -->
+    <section id="tab-add" class="hidden fade-in">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+          <h2 class="text-lg font-black text-slate-800 mb-1 flex items-center gap-2">
+            <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">➕</span>
+            افزودن قرقره جدید
+          </h2>
+          <p class="text-xs text-slate-500 mb-5">یک قرقره تازه یا کلاف باقی‌مانده به یکی از سایزهای موجود اضافه کنید.</p>
+
+          <form onsubmit="handleAddReel(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-2">سایز کابل</label>
+              <select id="add-reel-size-select" class="hidden"></select>
+              <div id="add-size-picker" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">متراژ اولیه قرقره (متر)</label>
+              <input type="number" id="add-reel-initial" min="1" required placeholder="مثلاً: 500" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-black text-slate-800 tabular-nums outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">تاریخ ورود به انبار</label>
+              <input type="text" id="add-reel-entry-date" placeholder="مثلاً: ۱۴۰۵/۱۰/۰۶" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 tabular-nums outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">سر کابل (اختیاری)</label>
+                <input type="text" id="add-reel-head" placeholder="مثلاً: ۵۰۰" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 tabular-nums outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">ته کابل (اختیاری)</label>
+                <input type="text" id="add-reel-tail" placeholder="مثلاً: ۰" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 tabular-nums outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">برش‌های قبلی (اختیاری - جدا شده با /)</label>
+              <input type="text" id="add-reel-cuts" placeholder="مثلاً: 120/50" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 tabular-nums outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">توضیحات (اختیاری)</label>
+              <textarea id="add-reel-note" rows="2" placeholder="مثلاً: محل نگهداری، برند یا یادداشت..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-medium text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+            </div>
+            <button type="submit" class="w-full bg-gradient-to-l from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold py-3 rounded-xl shadow transition">افزودن قرقره به انبار</button>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 h-fit">
+          <h2 class="text-lg font-black text-slate-800 mb-1 flex items-center gap-2">
+            <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">🏷️</span>
+            تعریف سایز کابل جدید
+          </h2>
+          <p class="text-xs text-slate-500 mb-5">در صورت نیاز به اضافه کردن یک دسته‌بندی کابل جدید در پوستر، آن را اینجا تعریف کنید.</p>
+
+          <form onsubmit="handleAddSize(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">نام سایز کابل</label>
+              <input type="text" id="new-size-name" required placeholder="مثلاً: ۴×۳۵" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-800 outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">انتخاب رنگ هدر کارت</label>
+              <select id="new-size-color" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-800 outline-none focus:ring-2 focus:ring-amber-500">
+                <option value="teal">فیروزه‌ای تیره (Teal)</option>
+                <option value="blue">آبی (Blue)</option>
+                <option value="indigo">نیلی (Indigo)</option>
+                <option value="slate">خاکستری تیره (Slate)</option>
+                <option value="amber">نارنجی-قهوه‌ای (Amber)</option>
+                <option value="emerald">سبز زمردی (Emerald)</option>
+                <option value="crimson">زرشکی (Crimson)</option>
+                <option value="purple">بنفش (Purple)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">متراژ اولیه اولین قرقره (اختیاری)</label>
+              <input type="number" id="new-size-first-reel" min="1" placeholder="مثلاً: 500" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-800 tabular-nums outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+            <button type="submit" class="w-full bg-gradient-to-l from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-bold py-3 rounded-xl shadow transition">ایجاد سایز جدید</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- مودال ویرایش قرقره -->
+  <div id="edit-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 sm:p-6 fade-in max-h-[90vh] overflow-y-auto">
+      <h3 class="text-base font-black text-slate-800 mb-4" id="edit-modal-title">ویرایش قرقره</h3>
+      <form onsubmit="saveEditReel(event)" class="space-y-3.5">
+        <input type="hidden" id="edit-size-id">
+        <input type="hidden" id="edit-reel-index">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">متراژ اولیه (متر)</label>
+          <input type="number" id="edit-initial" min="1" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold tabular-nums outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">برش‌ها (با / جدا کنید)</label>
+          <input type="text" id="edit-cuts" placeholder="مثلاً: 100/50" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold tabular-nums outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">تاریخ ورود به انبار</label>
+          <input type="text" id="edit-entry-date" placeholder="مثلاً: ۱۴۰۵/۱۰/۰۶" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold tabular-nums outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">سر کابل (اختیاری)</label>
+            <input type="text" id="edit-head" placeholder="مثلاً: ۵۰۰" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold tabular-nums outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">ته کابل (اختیاری)</label>
+            <input type="text" id="edit-tail" placeholder="مثلاً: ۰" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold tabular-nums outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">توضیحات (اختیاری)</label>
+          <textarea id="edit-note" rows="2" placeholder="توضیحات مربوط به این قرقره..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-medium outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">تنظیم دستی مانده (اختیاری)</label>
+          <input type="number" id="edit-manual-rem" min="0" placeholder="خالی بگذارید تا خودکار محاسبه شود" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold tabular-nums outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div class="flex items-center gap-2 pt-2">
+          <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-sm transition">ذخیره تغییرات</button>
+          <button type="button" onclick="closeEditModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-sm transition">انصراف</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- مودال تأیید بازنشانی -->
+  <div id="reset-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 text-center fade-in">
+      <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3 text-xl">⚠️</div>
+      <h3 class="text-base font-black text-slate-800 mb-2">بازنشانی به موجودی اولیه؟</h3>
+      <p class="text-xs text-slate-500 mb-5 leading-relaxed">تمامی برش‌های ثبت‌شده و قرقره‌های اضافه‌شده پاک می‌شوند.</p>
+      <div class="flex items-center gap-2">
+        <button onclick="confirmResetData()" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl text-sm transition">بله، بازنشانی شود</button>
+        <button onclick="closeResetModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-sm transition">انصراف</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden">
+    <div id="toast-msg" class="toast-enter bg-[#0f2942] text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-xl shadow-xl border border-white/15 flex items-center gap-2"></div>
+  </div>
+
+  <div id="exact-poster-export" aria-hidden="true"></div>
+
+  <style>
+    .xc{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:16px}
+    .xc h2{font-weight:900;margin-bottom:10px}
+    .xf{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    label{font-size:12px}
+    .xc label{display:block;margin-top:10px}
+    .xc input,.xf input,#dlg input,#ai input{display:block;width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:8px;margin:4px 0 8px;font-size:16px}
+    .xb{border:1px solid #cbd5e1;border-radius:10px;padding:6px 14px;font-size:12px;font-weight:700;background:#fff}
+    .xb.p{background:#0f2942;color:#fff}
+    #dlg{display:none;position:fixed;inset:0;background:#0008;z-index:60;align-items:center;justify-content:center;padding:16px}
+    #dlg>div{background:#fff;border-radius:16px;padding:16px;width:100%;max-width:380px;max-height:90vh;overflow:auto}
+    #mic{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:55;width:60px;height:60px;border-radius:50%;border:3px solid transparent;background:linear-gradient(#fff,#fff) padding-box,conic-gradient(#4285f4,#9b72cb,#d96570,#4285f4) border-box;box-shadow:0 6px 20px #0003;display:grid;place-items:center}
+    #mic.on{animation:pl 1s infinite alternate}
+    @keyframes pl{to{transform:scale(1.15)}}
+    #ai{position:fixed;right:12px;left:12px;max-width:420px;margin-left:auto;bottom:90px;z-index:55;background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:14px;box-shadow:0 10px 30px #0003}
+    #ai-out{font-size:13px;max-height:45vh;overflow:auto;line-height:1.9}
+    .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0;text-align:center;font-size:11px;color:#64748b}
+    .sum span{background:#f1f5f9;border-radius:10px;padding:6px}
+    .sum b{display:block;font-size:16px;color:#0f2942}
+    .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:12px;margin:8px 0}
+    .kv span{color:#64748b}
+    .cut{border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;margin-top:8px;font-size:13px}
+    .cut summary{display:flex;gap:10px;align-items:center;cursor:pointer}
+    .cut summary small{margin-right:auto;color:#64748b}
+    .cut[open]{border-color:#2563eb;background:#f8fafc}
+  </style>
+
+  <div id="gate" style="display:flex;position:fixed;inset:0;z-index:100;background:#0f2942;align-items:center;justify-content:center;padding:24px">
+    <div class="xc" style="width:100%;max-width:340px">
+      <h2>ورود به انبار</h2>
+      <input id="gate-pass" type="password" autocomplete="current-password" placeholder="رمز عبور" onkeydown="if(event.key==='Enter')login()">
+      <button class="xb p" onclick="login()">ورود</button>
+      <p id="gate-msg" class="text-xs mt-2 text-rose-600"></p>
+    </div>
+  </div>
+  <div id="dlg"></div>
+  <div id="ai" hidden>
+    <b>دستیار انبار</b> <button class="xb" style="float:left" onclick="this.parentNode.hidden=true">بستن</button>
+    <div id="ai-out">مثلاً: «برای آقای رضایی چه کابل‌هایی برش زدیم؟»</div>
+    <input id="ai-q" onkeydown="if(event.key==='Enter')ask()">
+    <button class="xb p" onclick="ask()">ارسال</button>
+  </div>
+  <button id="mic" onclick="listen()" aria-label="دستیار صوتی">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0f2942" stroke-width="2">
+      <rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>
+    </svg>
+  </button>
+
+  <script>
+    const SHEET_URL = (()=>{try{return localStorage.getItem('sheet_url')}catch(e){}})() || "https://script.google.com/macros/s/AKfycbwVTNh8DBDsEMPhoVR3nTmK8fGKZriq9rW78LNZ5G8kbCBHQ3LZLaVU9g0aQAqOTxca/exec";
+
+    const COLOR_MAP = {
+      teal:    { header: 'from-[#0f766e] to-[#0d625b]', gradCss: '#0f766e', badge: 'bg-black/20 text-white border-white/25', border: 'border-teal-200', dot: 'bg-teal-500', active: 'border-teal-500 bg-teal-50 ring-2 ring-teal-500/20 text-teal-950' },
+      blue:    { header: 'from-[#2563eb] to-[#1d4ed8]', gradCss: '#2563eb', badge: 'bg-black/20 text-white border-white/25', border: 'border-blue-200', dot: 'bg-blue-500', active: 'border-blue-500 bg-blue-50 ring-2 ring-blue-500/20 text-blue-950' },
+      indigo:  { header: 'from-[#4338ca] to-[#3730a3]', gradCss: '#4338ca', badge: 'bg-black/20 text-white border-white/25', border: 'border-indigo-200', dot: 'bg-indigo-500', active: 'border-indigo-500 bg-indigo-50 ring-2 ring-indigo-500/20 text-indigo-950' },
+      slate:   { header: 'from-[#475569] to-[#334155]', gradCss: '#475569', badge: 'bg-black/20 text-white border-white/25', border: 'border-slate-300', dot: 'bg-slate-600', active: 'border-slate-600 bg-slate-100 ring-2 ring-slate-500/20 text-slate-950' },
+      amber:   { header: 'from-[#b45309] to-[#92400e]', gradCss: '#b45309', badge: 'bg-black/20 text-white border-white/25', border: 'border-amber-200', dot: 'bg-amber-600', active: 'border-amber-500 bg-amber-50 ring-2 ring-amber-500/20 text-amber-950' },
+      emerald: { header: 'from-[#059669] to-[#047857]', gradCss: '#059669', badge: 'bg-black/20 text-white border-white/25', border: 'border-emerald-200', dot: 'bg-emerald-500', active: 'border-emerald-500 bg-emerald-50 ring-2 ring-emerald-500/20 text-emerald-950' },
+      crimson: { header: 'from-[#991b1b] to-[#7f1d1d]', gradCss: '#991b1b', badge: 'bg-black/20 text-white border-white/25', border: 'border-red-200', dot: 'bg-red-700', active: 'border-red-600 bg-red-50 ring-2 ring-red-500/20 text-red-950' },
+      purple:  { header: 'from-[#7e22ce] to-[#581c87]', gradCss: '#7e22ce', badge: 'bg-black/20 text-white border-white/25', border: 'border-purple-200', dot: 'bg-purple-600', active: 'border-purple-500 bg-purple-50 ring-2 ring-purple-500/20 text-purple-950' }
+    };
+
+    const INITIAL_DATA = [];
+    const STORAGE_KEY = 'cable_inventory_v2_data';
+    const HISTORY_KEY = 'cable_inventory_v2_history';
+    const ARCHIVE_KEY = 'cable_inventory_v2_archive';
+    const PENDING_SYNC_KEY = 'cable_inventory_v2_pending_sync';
+
+    let inventory = [];
+    let historyLog = [];
+    let archivedReels = [];
+
+    const $ = id => document.getElementById(id);
+    const en = v => String(v??'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/ي/g,'ی').replace(/ك/g,'ک').trim();
+    const esc = v => String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+    const dt = v => en(v).split('/').map(p=>p.padStart(2,'0')).join('/');
+    const safe = v => JSON.parse(JSON.stringify(v).replace(/</g,'‹').replace(/>/g,'›'));
+    const token = () => { try { return localStorage.getItem('tk') || ''; } catch (e) { return window.tk || ''; } };
+
+    function getTodayFaDate() {
+      try { return new Date().toLocaleDateString('fa-IR', { year: 'numeric', month: '2-digit', day: '2-digit' }); } catch (e) { return ''; }
+    }
+    function getReelOut(reel) { return (reel.cuts || []).reduce((acc, v) => acc + Number(v || 0), 0); }
+    function getReelRem(reel) {
+      if (typeof reel.manualRem === 'number') return Math.max(0, reel.manualRem);
+      return Math.max(0, Number(reel.initial) - getReelOut(reel));
+    }
+    function formatReelString(reel) {
+      if (!reel.cuts || reel.cuts.length === 0) return `${reel.initial}/`;
+      return `${reel.initial}/${reel.cuts.join('/')}`;
+    }
+    function toFaNum(num) { return Number(num).toLocaleString('fa-IR'); }
+    function toFaDigits(str) { return String(str).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]); }
+
+    // ==================== مدیریت آفلاین و صف همگام‌سازی ====================
+    function setPendingSync(flag) {
+      try {
+        if (flag) localStorage.setItem(PENDING_SYNC_KEY, String(Date.now()));
+        else localStorage.removeItem(PENDING_SYNC_KEY);
+      } catch (e) {}
+      updateSyncUI();
+    }
+    function hasPendingSync() {
+      try { return !!localStorage.getItem(PENDING_SYNC_KEY); } catch (e) { return false; }
+    }
+    function updateSyncUI() {
+      const el = $('autosave-status');
+      const banner = $('offline-banner');
+      const pending = hasPendingSync();
+      if (banner) banner.classList.toggle('hidden', !pending);
+      if (!el) return;
+      if (pending) {
+        el.textContent = navigator.onLine
+          ? '🟡 ذخیره روی دستگاه — در انتظار همگام‌سازی'
+          : '🟠 آفلاین — ذخیره روی دستگاه (محفوظ)';
+        el.className = 'text-[11px] text-amber-300 font-bold transition-opacity duration-300';
+      } else if (!navigator.onLine) {
+        el.textContent = '🟠 حالت آفلاین (بدون تغییر جدید)';
+        el.className = 'text-[11px] text-amber-200 font-medium transition-opacity duration-300';
+      } else {
+        el.className = 'text-[11px] text-emerald-300 font-medium transition-opacity duration-300';
+      }
+    }
+
+    // ارسال درخواست با تایم‌اوت ۷ ثانیه‌ای برای تشخیص سریع قطعی اینترنت بین‌الملل
+    async function post(o, timeoutMs = 7000) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        const r = await fetch(SHEET_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ ...o, token: token() }),
+          signal: ctrl.signal
+        });
+        clearTimeout(timer);
+        const d = await r.json();
+        if (d.status === 'auth') lockUI('لطفاً وارد شوید');
+        return d;
+      } catch (err) {
+        clearTimeout(timer);
+        throw err;
+      }
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('cable_inventory_data_v1');
+        inventory = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(INITIAL_DATA));
+        if (!Array.isArray(inventory)) inventory = [];
+        const savedHist = localStorage.getItem(HISTORY_KEY) || localStorage.getItem('cable_inventory_history_v1');
+        historyLog = savedHist ? JSON.parse(savedHist) : [];
+        if (!Array.isArray(historyLog)) historyLog = [];
+        const savedArc = localStorage.getItem(ARCHIVE_KEY);
+        archivedReels = savedArc ? JSON.parse(savedArc) : [];
+        if (!Array.isArray(archivedReels)) archivedReels = [];
+      } catch (e) {
+        inventory = []; historyLog = []; archivedReels = [];
+      }
+    }
+
+    function persistLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(inventory));
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(historyLog));
+        localStorage.setItem(ARCHIVE_KEY, JSON.stringify(archivedReels));
+      } catch (e) {
+        console.warn('localStorage unavailable:', e);
+      }
+    }
+
+    async function saveToGoogleSheet(inv, hist) {
+      persistLocal();
+      if (!navigator.onLine) {
+        setPendingSync(true);
+        return;
+      }
+      const el = $('autosave-status');
+      if (el) el.textContent = '⏳ در حال ذخیره در گوگل شیت...';
+      try {
+        const d = await post({
+          action: 'save',
+          inventory: safe(inv),
+          historyLog: safe(hist),
+          archivedReels: safe(archivedReels)
+        });
+        if (d.status !== 'ok') throw new Error(d.message || 'save failed');
+        setPendingSync(false);
+        if (el) {
+          const nowTime = new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+          el.textContent = `✓ همگام با گوگل شیت — ${nowTime}`;
+        }
+      } catch (e) {
+        setPendingSync(true);
+        showToast('روی دستگاه ذخیره شد؛ با وصل شدن اینترنت همگام می‌شود', true);
+      }
+    }
+
+    function saveState() {
+      persistLocal();
+      saveToGoogleSheet(inventory, historyLog);
+    }
+
+    function lockUI(m) { $('gate').style.display = 'flex'; $('gate-msg').textContent = m || ''; }
+
+    async function loadFromGoogleSheet(showNotify = false) {
+      // اگر داده محلی داریم و کاربر آفلاین است یا توکن دارد، قفل نکن تا بدون اینترنت هم کار کند
+      const hasLocalData = inventory.length > 0 || archivedReels.length > 0;
+      if (hasPendingSync() && navigator.onLine) {
+        const el = $('autosave-status');
+        if (el) el.textContent = '⏳ در حال ارسال تغییرات آفلاین...';
+        try {
+          const pushRes = await post({
+            action: 'save',
+            inventory: safe(inventory),
+            historyLog: safe(historyLog),
+            archivedReels: safe(archivedReels)
+          });
+          if (pushRes.status === 'ok') {
+            setPendingSync(false);
+            if (showNotify) showToast('تغییرات آفلاین با گوگل شیت همگام شد!');
+          }
+        } catch (e) {
+          updateSyncUI();
+          if (hasLocalData) $('gate').style.display = 'none';
+          if (showNotify) showToast('اینترنت بین‌الملل در دسترس نیست؛ اطلاعات روی دستگاه محفوظ است', true);
+          return;
+        }
+      }
+
+      if (!navigator.onLine) {
+        if (hasLocalData) $('gate').style.display = 'none';
+        updateSyncUI();
+        if (showNotify) showToast('حالت آفلاین فعال است؛ اطلاعات دستگاه نمایش داده می‌شود', true);
+        return;
+      }
+
+      try {
+        const d = await post({ action: 'load' });
+        if (d.status === 'auth') return;
+        if (d.status !== 'ok') throw new Error(d.message);
+        if (!d.inventory || !d.inventory.length) return lockUI('موجودی در شیت پیدا نشد؛ خانه A1 را بررسی کنید.');
+
+        inventory = safe(d.inventory);
+        historyLog = safe(d.historyLog || []);
+        if (Array.isArray(d.archivedReels)) archivedReels = safe(d.archivedReels);
+        persistLocal();
+
+        window.fullHistory = true;
+        renderDashboard();
+        populateAllSelects();
+        renderHistory();
+        if (!$('tab-archive').classList.contains('hidden')) {
+          populateArchiveSizeFilter();
+          renderArchive();
+        }
+        $('gate').style.display = 'none';
+        updateSyncUI();
+        if (!hasPendingSync()) $('autosave-status').textContent = '✓ همگام با گوگل شیت';
+        if ($('st-key-now')) $('st-key-now').textContent = d.keyHint ? 'کلید ذخیره‌شده: ' + d.keyHint : 'کلیدی ذخیره نشده';
+        if ($('st-open') && d.sheetLink) { $('st-open').href = d.sheetLink; $('st-open').hidden = false; }
+        if (showNotify) showToast('اطلاعات و آرشیو از گوگل شیت به‌روز شد');
+      } catch (e) {
+        if (hasLocalData) {
+          $('gate').style.display = 'none';
+          updateSyncUI();
+          if (showNotify) showToast('اینترنت بین‌الملل وصل نیست؛ با نسخه ذخیره‌شده دستگاه کار کنید', true);
+        } else {
+          lockUI('اتصال برقرار نشد. اینترنت و نسخه Code.gs را بررسی کنید.');
+        }
+      }
+    }
+
+    window.addEventListener('online', () => {
+      updateSyncUI();
+      if (hasPendingSync()) {
+        showToast('اینترنت وصل شد؛ در حال همگام‌سازی خودکار...');
+        loadFromGoogleSheet(true);
+      }
+    });
+    window.addEventListener('offline', updateSyncUI);
+
+    function showToast(msg, isError = false) {
+      const box = $('toast-box'), inner = $('toast-msg');
+      inner.textContent = msg;
+      inner.className = `toast-enter text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-xl shadow-xl border flex items-center gap-2 ${isError ? 'bg-rose-700 border-rose-400/40' : 'bg-[#0f2942] border-emerald-400/40'}`;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3400);
+    }
+
+    function switchTab(tab) {
+      ['dashboard', 'cut', 'matcher', 'add', 'track', 'archive', 'settings'].forEach(t => {
+        const el = $(`tab-${t}`);
+        if (el) el.classList.toggle('hidden', t !== tab);
+        const btn = $(`tab-btn-${t}`);
+        if (btn) {
+          btn.className = t === tab
+            ? 'tab-btn flex-1 md:flex-none whitespace-nowrap px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-white text-[#0f2942] shadow'
+            : 'tab-btn flex-1 md:flex-none whitespace-nowrap px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-white/90 hover:bg-white/10';
+        }
+      });
+      if (tab === 'cut') {
+        populateAllSelects(); populateCutReels(); renderHistory();
+        if ($('cut-exit-date') && !$('cut-exit-date').value) $('cut-exit-date').value = getTodayFaDate();
+      } else if (tab === 'matcher') {
+        populateAllSelects(); updateMatcherChips();
+      } else if (tab === 'track') {
+        track();
+      } else if (tab === 'archive') {
+        populateArchiveSizeFilter(); renderArchive();
+      } else if (tab === 'add') {
+        populateAllSelects();
+        if ($('add-reel-entry-date') && !$('add-reel-entry-date').value) $('add-reel-entry-date').value = getTodayFaDate();
+      }
+    }
+
+    function renderReelMeta(reel) {
+      const parts = [];
+      if (reel.entryDate) parts.push(`ورود: ${toFaDigits(reel.entryDate)}`);
+      if (!parts.length) return '';
+      return `<div class="text-[10px] text-slate-500 font-normal mt-0.5 leading-snug" dir="rtl">${parts.join(' • ')}</div>`;
+    }
+
+    function renderDashboard() {
+      const colRight = $('poster-col-right'), colLeft = $('poster-col-left');
+      colRight.innerHTML = ''; colLeft.innerHTML = '';
+      let grandTotal = 0;
+
+      inventory.forEach((group, gIdx) => {
+        const colors = COLOR_MAP[group.color] || COLOR_MAP.blue;
+        const groupTotal = group.reels.reduce((sum, r) => sum + getReelRem(r), 0);
+        grandTotal += groupTotal;
+
+        const rowsHtml = group.reels.map((reel, rIdx) => {
+          const outVal = getReelOut(reel), remVal = getReelRem(reel), isEmpty = remVal === 0;
+          return `
+            <tr class="border-b border-slate-100 last:border-0 hover:bg-slate-50/90 transition ${isEmpty ? 'opacity-50 line-through' : ''}">
+              <td class="py-2 px-2 text-center font-bold text-slate-600 text-xs sm:text-sm tabular-nums">${toFaNum(rIdx + 1)}</td>
+              <td class="py-2 px-2 text-center font-semibold text-slate-800 text-xs sm:text-sm tabular-nums" dir="ltr">
+                <div>${toFaDigits(formatReelString(reel))}</div>
+                ${renderReelMeta(reel)}
+                <button type="button" dir="rtl" onclick="viewCuts('${group.id}', ${rIdx})" class="no-export mt-1 text-[11px] font-bold text-blue-700 bg-blue-50 rounded-lg px-2 py-1">مشاهده برش‌ها</button>
+              </td>
+              <td class="py-2 px-2 text-center font-bold text-slate-600 text-xs sm:text-sm tabular-nums">${toFaNum(outVal)}</td>
+              <td class="py-2 px-2 text-center font-black text-emerald-900 bg-emerald-100/80 text-xs sm:text-sm tabular-nums">${toFaNum(remVal)}</td>
+              <td class="py-1.5 px-1.5 text-center no-export whitespace-nowrap">
+                <button onclick="quickCut('${group.id}', ${rIdx})" title="ثبت برش" class="text-[11px] bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold px-2 py-1 rounded-lg transition">برش</button>
+                <button onclick="openEditModal('${group.id}', ${rIdx})" title="ویرایش" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-1.5 py-1 rounded-lg transition mr-0.5">✏️</button>
+                <button onclick="deleteReel('${group.id}', ${rIdx})" title="انتقال به آرشیو" class="text-[11px] bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold px-1.5 py-1 rounded-lg transition mr-0.5">📦</button>
+              </td>
+            </tr>`;
+        }).join('');
+
+        const cardHtml = `
+          <div class="bg-white rounded-2xl overflow-hidden shadow-sm border ${colors.border}">
+            <div class="bg-gradient-to-l ${colors.header} text-white px-4 py-3 flex items-center justify-between gap-2">
+              <h3 class="text-base sm:text-lg font-black tracking-tight">${group.name}</h3>
+              <span class="text-xs sm:text-sm font-bold px-3 py-1 rounded-lg border ${colors.badge} tabular-nums">جمع کل مانده: ${toFaNum(groupTotal)} متر</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 text-[11px] sm:text-xs font-extrabold">
+                    <th class="py-2 px-2 w-10 text-center">ردیف</th>
+                    <th class="py-2 px-2 text-center">متراژ اولیه / برش‌ها</th>
+                    <th class="py-2 px-2 w-16 text-center">خروجی</th>
+                    <th class="py-2 px-2 w-16 text-center bg-emerald-100/90 text-emerald-900">مانده</th>
+                    <th class="py-2 px-1.5 w-24 text-center no-export">عملیات</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml || '<tr><td colspan="5" class="py-4 text-center text-xs text-slate-400">قرقره‌ای در این سایز ثبت نشده است</td></tr>'}</tbody>
+              </table>
+            </div>
+          </div>`;
+
+        if (group.col === 'right' || (!group.col && gIdx < 3)) colRight.insertAdjacentHTML('beforeend', cardHtml);
+        else colLeft.insertAdjacentHTML('beforeend', cardHtml);
+      });
+
+      const formattedGrand = `${toFaNum(grandTotal)} متر`;
+      $('poster-grand-total').textContent = formattedGrand;
+      $('header-total-desktop').textContent = formattedGrand;
+      $('header-total-mobile').textContent = formattedGrand;
+      try { $('poster-date-label').textContent = 'تاریخ گزارش: ' + new Date().toLocaleDateString('fa-IR', { year: 'numeric', month: 'long', day: 'numeric' }); } catch (e) {}
+    }
+
+    function renderSizePicker(pickerId, selectId, refreshReels) {
+      const container = $(pickerId), selectEl = $(selectId);
+      if (!container || !selectEl) return;
+      const currentVal = selectEl.value;
+      container.innerHTML = inventory.map(g => {
+        const colors = COLOR_MAP[g.color] || COLOR_MAP.blue;
+        const isSelected = g.id === currentVal;
+        const totalRem = g.reels.reduce((sum, r) => sum + getReelRem(r), 0);
+        return `
+          <button type="button" onclick="selectModernSize('${selectId}', '${g.id}', '${pickerId}', ${refreshReels ? 'true' : 'false'})"
+            class="modern-picker-card text-right p-2.5 rounded-xl border ${isSelected ? colors.active + ' shadow-sm' : 'border-slate-200 bg-slate-50/70 hover:bg-white hover:border-slate-300 text-slate-700'}">
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <span class="flex items-center gap-1.5 font-extrabold text-xs"><span class="w-2.5 h-2.5 rounded-full ${colors.dot} shrink-0"></span>${g.name.replace('کابل ', '')}</span>
+              <span class="text-[10px] font-bold ${isSelected ? 'opacity-90' : 'text-slate-400'} tabular-nums">${toFaNum(g.reels.length)} عدد</span>
+            </div>
+            <div class="text-[10px] font-semibold ${isSelected ? 'opacity-80' : 'text-slate-500'} tabular-nums">مانده: ${toFaNum(totalRem)} م</div>
+          </button>`;
+      }).join('');
+    }
+
+    function selectModernSize(selectId, value, pickerId, refreshReels) {
+      const selectEl = $(selectId);
+      if (!selectEl) return;
+      selectEl.value = value;
+      renderSizePicker(pickerId, selectId, refreshReels);
+      if (refreshReels) populateCutReels();
+      if (selectId === 'matcher-size-select') {
+        updateMatcherChips();
+        if ($('matcher-lengths-input').value.trim()) runSmartMatcher();
+      }
+    }
+
+    function populateAllSelects() {
+      ['cut-size-select', 'matcher-size-select', 'add-reel-size-select'].forEach(id => {
+        const el = $(id);
+        if (!el) return;
+        const prevVal = el.value;
+        el.innerHTML = inventory.map(g => `<option value="${g.id}">${g.name} (${toFaNum(g.reels.length)} قرقره)</option>`).join('');
+        if (prevVal && inventory.some(g => g.id === prevVal)) el.value = prevVal;
+      });
+      renderSizePicker('cut-size-picker', 'cut-size-select', true);
+      renderSizePicker('matcher-size-picker', 'matcher-size-select', false);
+      renderSizePicker('add-size-picker', 'add-reel-size-select', false);
+    }
+
+    function cleanNote(r) {
+      const g = inventory.find(x => x.reels.includes(r));
+      const s = new Set(historyLog.filter(h => g && h.sizeId === g.id && h.note).map(h => h.note));
+      return String(r.note || '').split(' | ').filter(t => !s.has(t)).join(' | ');
+    }
+
+    function renderCutReelPicker() {
+      const sizeId = $('cut-size-select').value;
+      const group = inventory.find(g => g.id === sizeId);
+      const reelSelect = $('cut-reel-select'), container = $('cut-reel-picker'), badge = $('cut-reel-count-badge');
+      if (!container || !reelSelect) return;
+      if (!group || group.reels.length === 0) {
+        if (badge) badge.textContent = '۰ قرقره';
+        container.innerHTML = '<div class="text-xs text-slate-400 text-center py-4 bg-slate-50 rounded-xl border border-dashed border-slate-200">قرقره‌ای در این سایز موجود نیست</div>';
+        return;
+      }
+      if (badge) badge.textContent = `${toFaNum(group.reels.length)} قرقره`;
+      const selectedIdx = parseInt(reelSelect.value, 10);
+      container.innerHTML = group.reels.map((r, i) => {
+        const rem = getReelRem(r), isSelected = i === selectedIdx, isEmpty = rem === 0;
+        const metaParts = [];
+        if (r.head || r.tail) metaParts.push(`سر: ${r.head ? toFaDigits(r.head) : '-'} / ته: ${r.tail ? toFaDigits(r.tail) : '-'}`);
+        if (cleanNote(r)) metaParts.push(cleanNote(r));
+        return `
+          <button type="button" onclick="selectModernReel(${i})"
+            class="modern-picker-card w-full text-right p-3 rounded-xl border flex items-center justify-between gap-3 ${isSelected ? 'border-blue-500 bg-blue-50/80 ring-2 ring-blue-500/20 shadow-sm' : 'border-slate-200 bg-slate-50/60 hover:bg-white hover:border-slate-300'} ${isEmpty ? 'opacity-50' : ''}">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 mb-0.5">
+                <span class="w-5 h-5 rounded-md text-[11px] font-black flex items-center justify-center tabular-nums ${isSelected ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-700'}">${toFaNum(i + 1)}</span>
+                <span class="text-xs font-extrabold ${isSelected ? 'text-blue-950' : 'text-slate-800'}">قرقره ${toFaNum(i + 1)}</span>
+                <span class="text-[11px] font-semibold text-slate-500 truncate tabular-nums" dir="ltr">(${toFaDigits(formatReelString(r))})</span>
+              </div>
+              ${metaParts.length ? `<div class="text-[10px] text-slate-500 truncate pr-7">${metaParts.join(' • ')}</div>` : ''}
+            </div>
+            <div class="shrink-0 px-2.5 py-1 rounded-lg text-xs font-black tabular-nums ${rem > 0 ? (isSelected ? 'bg-emerald-600 text-white' : 'bg-emerald-100 text-emerald-900') : 'bg-slate-200 text-slate-500'}">${toFaNum(rem)} م</div>
+          </button>`;
+      }).join('');
+    }
+
+    function selectModernReel(idx) {
+      $('cut-reel-select').value = String(idx);
+      renderCutReelPicker(); updateCutPreview();
+    }
+
+    function populateCutReels() {
+      const sizeId = $('cut-size-select').value;
+      const group = inventory.find(g => g.id === sizeId);
+      const reelSelect = $('cut-reel-select');
+      if (!group) { reelSelect.innerHTML = ''; renderCutReelPicker(); return; }
+      const prevIdx = reelSelect.value;
+      reelSelect.innerHTML = group.reels.map((r, i) => `<option value="${i}">قرقره ${toFaNum(i + 1)} — مانده: ${toFaNum(getReelRem(r))} متر</option>`).join('');
+      if (prevIdx !== '' && group.reels[parseInt(prevIdx, 10)]) reelSelect.value = prevIdx;
+      else if (group.reels.length > 0) reelSelect.value = '0';
+      renderCutReelPicker(); updateCutPreview();
+    }
+
+    function updateCutPreview() {
+      const sizeId = $('cut-size-select').value;
+      const rIdx = parseInt($('cut-reel-select').value, 10);
+      const cutLen = parseFloat($('cut-length-input').value);
+      const box = $('cut-preview-box');
+      const group = inventory.find(g => g.id === sizeId);
+      if (!group || isNaN(rIdx) || !group.reels[rIdx] || isNaN(cutLen) || cutLen <= 0) { box.classList.add('hidden'); return; }
+      const rem = getReelRem(group.reels[rIdx]), after = rem - cutLen;
+      box.classList.remove('hidden');
+      $('preview-current-rem').textContent = `${toFaNum(rem)} متر`;
+      $('preview-cut-len').textContent = `${toFaNum(cutLen)} متر`;
+      const afterEl = $('preview-after-rem');
+      if (after < 0) { afterEl.textContent = `کسری ${toFaNum(Math.abs(after))} متر!`; afterEl.className = 'font-black text-rose-600 tabular-nums'; }
+      else { afterEl.textContent = `${toFaNum(after)} متر`; afterEl.className = 'font-black text-emerald-700 tabular-nums'; }
+    }
+
+    function quickCut(sizeId, rIdx) {
+      switchTab('cut');
+      $('cut-size-select').value = sizeId;
+      renderSizePicker('cut-size-picker', 'cut-size-select', true);
+      populateCutReels();
+      $('cut-reel-select').value = String(rIdx);
+      renderCutReelPicker(); updateCutPreview();
+      $('cut-length-input').focus();
+    }
+
+    // ==================== آرشیو قرقره‌ها و جزئیات برش‌ها ====================
+    function extractReelCutsDetails(sizeId, reel, rIdx) {
+      const cutsArr = reel.cuts || [];
+      return cutsArr.map((len, k) => {
+        const matched = historyLog.find(h =>
+          h.sizeId === sizeId && h.cutLength === len && h.prevReel &&
+          h.prevReel.initial === reel.initial && h.prevReel.cuts.length === k &&
+          h.prevReel.cuts.every((c, j) => cutsArr[j] === c)
+        ) || historyLog.find(h => h.sizeId === sizeId && h.reelIndex === rIdx && h.cutLength === len);
+
+        return {
+          order: k + 1, len,
+          exitDate: matched ? (matched.exitDate || '') : '',
+          time: matched ? (matched.time || '') : '',
+          buyer: matched ? (matched.buyer || '') : '',
+          invoice: matched ? (matched.invoice || '') : '',
+          head: matched ? (matched.head || '') : '',
+          tail: matched ? (matched.tail || '') : '',
+          note: matched ? (matched.note || '') : ''
+        };
+      });
+    }
+
+    function archiveReelObject(group, reel, rIdx, reason) {
+      archivedReels.unshift({
+        id: 'arc_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        archivedAt: getTodayFaDate(),
+        archivedTime: new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }),
+        reason: reason || 'تمام شده',
+        sizeId: group.id,
+        sizeName: group.name,
+        reel: JSON.parse(JSON.stringify(reel)),
+        cutsDetails: extractReelCutsDetails(group.id, reel, rIdx)
+      });
+    }
+
+    function applyCut(sizeId, rIdx, length, autoArchive = false, extraMeta = {}) {
+      const group = inventory.find(g => g.id === sizeId);
+      if (!group || !group.reels[rIdx]) return false;
+      const reel = group.reels[rIdx];
+      const currentRem = getReelRem(reel);
+      if (length > currentRem) {
+        showToast(`خطا: متراژ برش (${toFaNum(length)}) از مانده قرقره (${toFaNum(currentRem)}) بیشتر است!`, true);
+        return false;
+      }
+
+      const prevReelBackup = JSON.parse(JSON.stringify(reel));
+      reel.cuts.push(length);
+      if (typeof reel.manualRem === 'number') reel.manualRem = Math.max(0, reel.manualRem - length);
+      if (extraMeta.head) reel.head = extraMeta.head;
+      if (extraMeta.tail) reel.tail = extraMeta.tail;
+
+      const newRem = getReelRem(reel);
+      let archived = false;
+
+      historyLog.unshift({
+        id: Date.now() + Math.random(),
+        time: new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }),
+        exitDate: extraMeta.exitDate || getTodayFaDate(),
+        head: extraMeta.head || '', tail: extraMeta.tail || '',
+        note: extraMeta.note || '', buyer: extraMeta.buyer || '', invoice: extraMeta.invoice || '',
+        sizeId, sizeName: group.name, reelIndex: rIdx, cutLength: length,
+        prevReel: prevReelBackup, wasDeleted: false
+      });
+
+      if (autoArchive && newRem === 0) {
+        archiveReelObject(group, reel, rIdx, 'مانده صفر شده (خودکار)');
+        group.reels.splice(rIdx, 1);
+        historyLog[0].wasDeleted = true;
+        archived = true;
+      }
+
+      if (!window.fullHistory && historyLog.length > 60) historyLog.pop();
+      saveState();
+      renderDashboard();
+      if (archived) showToast(`قرقره تمام شد و با جزئیات برش‌ها به آرشیو منتقل شد`);
+      return true;
+    }
+
+    function handleCutSubmit(e) {
+      e.preventDefault();
+      const sizeId = $('cut-size-select').value;
+      const rIdx = parseInt($('cut-reel-select').value, 10);
+      const cutLen = parseFloat($('cut-length-input').value);
+      const autoArchive = $('cut-auto-delete').checked;
+      if (isNaN(cutLen) || cutLen <= 0) { showToast('لطفاً متراژ برش معتبر وارد کنید', true); return; }
+
+      if (applyCut(sizeId, rIdx, cutLen, autoArchive, {
+        exitDate: $('cut-exit-date').value.trim(),
+        head: $('cut-head-input').value.trim(),
+        tail: $('cut-tail-input').value.trim(),
+        note: $('cut-note-input').value.trim(),
+        buyer: $('cut-buyer').value.trim(),
+        invoice: $('cut-invoice').value.trim()
+      })) {
+        ['cut-length-input', 'cut-head-input', 'cut-tail-input', 'cut-note-input', 'cut-buyer', 'cut-invoice'].forEach(id => $(id).value = '');
+        renderSizePicker('cut-size-picker', 'cut-size-select', true);
+        populateCutReels(); renderHistory();
+        showToast(`برش ${toFaNum(cutLen)} متری با موفقیت ثبت شد`);
+      }
+    }
+
+    function card(h) {
+      const i = historyLog.indexOf(h);
+      const chips = [];
+      if (h.exitDate) chips.push(`<span class="inline-flex items-center gap-1 bg-slate-100 text-slate-700 px-2 py-0.5 rounded-lg text-[11px] font-semibold">📅 ${esc(h.exitDate)}</span>`);
+      if (h.buyer) chips.push(`<span class="inline-flex items-center gap-1 bg-blue-50 text-blue-800 px-2 py-0.5 rounded-lg text-[11px] font-semibold">👤 ${esc(h.buyer)}</span>`);
+      if (h.invoice) chips.push(`<span class="inline-flex items-center gap-1 bg-amber-50 text-amber-800 px-2 py-0.5 rounded-lg text-[11px] font-semibold tabular-nums">🧾 ${esc(h.invoice)}</span>`);
+      if (h.head || h.tail) chips.push(`<span class="inline-flex items-center gap-1 bg-indigo-50 text-indigo-800 px-2 py-0.5 rounded-lg text-[11px] font-semibold tabular-nums">سر: ${esc(h.head || '—')} / ته: ${esc(h.tail || '—')}</span>`);
+      if (h.note) chips.push(`<span class="inline-flex items-center gap-1 bg-slate-50 border border-slate-200 text-slate-600 px-2 py-0.5 rounded-lg text-[11px]">📝 ${esc(h.note)}</span>`);
+      return `
+        <div class="bg-white border border-slate-200 hover:border-blue-300 rounded-2xl p-3.5 shadow-xs transition">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-black text-slate-800">${esc(h.sizeName)}</span>
+              <span class="text-[11px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">قرقره ${toFaNum(h.reelIndex + 1)}</span>
+              <span class="text-xs font-black text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-full tabular-nums">${toFaNum(h.cutLength)} متر</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" class="text-xs font-bold bg-blue-50 hover:bg-blue-100 text-blue-700 px-2.5 py-1 rounded-lg transition" onclick="editCut(${i})">✏️ ویرایش</button>
+              ${i === 0 ? '<button type="button" class="text-xs font-bold bg-amber-100 hover:bg-amber-200 text-amber-800 px-2.5 py-1 rounded-lg transition" onclick="undoLastCut()">↩️ لغو برش</button>' : ''}
+            </div>
+          </div>
+          ${chips.length ? `<div class="flex flex-wrap gap-1.5">${chips.join('')}</div>` : '<div class="text-[11px] text-slate-400">بدون جزئیات تکمیلی</div>'}
+        </div>`;
+    }
+
+    function renderHistory() {
+      $('cut-history-list').innerHTML = historyLog.map(card).join('') || '<p class="text-xs text-slate-400 text-center py-6">هنوز برشی ثبت نشده.</p>';
+      if ($('tr-res')) track();
+    }
+
+    function undoLastCut() {
+      if (historyLog.length === 0) return;
+      const last = historyLog.shift();
+      const group = inventory.find(g => g.id === last.sizeId);
+      if (group) {
+        if (last.wasDeleted) group.reels.splice(last.reelIndex, 0, last.prevReel);
+        else if (group.reels[last.reelIndex]) group.reels[last.reelIndex] = last.prevReel;
+      }
+      saveState(); renderDashboard(); renderSizePicker('cut-size-picker', 'cut-size-select', true); populateCutReels(); renderHistory();
+      showToast('آخرین برش لغو شد و موجودی برگشت');
+    }
+
+    function clearHistory() {
+      if (!confirm('همه سوابق رهگیری پاک شود؟')) return;
+      historyLog = []; saveState(); renderHistory(); showToast('تاریخچه پاک شد');
+    }
+
+    function refresh() { saveState(); renderDashboard(); populateAllSelects(); populateCutReels(); renderHistory(); }
+
+    function changeCut(i, n) {
+      const h = historyLog[i]; if (!h) return 'برش پیدا نشد';
+      const len = n.cutLength === undefined ? h.cutLength : Number(en(n.cutLength));
+      if (!(len > 0)) return 'متراژ نامعتبر است';
+      if (len !== h.cutLength) {
+        const g = inventory.find(x => x.id === h.sizeId), p = h.prevReel.cuts, k = p.length;
+        const ok = r => r && r.initial === h.prevReel.initial && r.cuts[k] === h.cutLength && p.every((c, j) => r.cuts[j] === c);
+        const r = g && (ok(g.reels[h.reelIndex]) ? g.reels[h.reelIndex] : g.reels.find(ok));
+        if (!r) return 'قرقره این برش آرشیو یا دستی ویرایش شده؛ متراژ قابل تغییر نیست';
+        const d = len - h.cutLength;
+        if (d > getReelRem(r)) return 'متراژ از مانده قرقره بیشتر است';
+        historyLog.slice(0, i).forEach(l => {
+          const q = l.prevReel;
+          if (l.sizeId === h.sizeId && q.initial === r.initial && q.cuts[k] === h.cutLength && p.every((c, j) => q.cuts[j] === c)) {
+            q.cuts[k] = len; if (typeof q.manualRem === 'number') q.manualRem -= d;
+          }
+        });
+        r.cuts[k] = len; if (typeof r.manualRem === 'number') r.manualRem -= d; h.cutLength = len;
+      }
+      ['exitDate', 'buyer', 'invoice', 'head', 'tail', 'note'].forEach(f => { if (n[f] !== undefined) h[f] = String(n[f]).trim(); });
+      refresh(); return '';
+    }
+
+    const F = [['cutLength','متراژ'],['buyer','نام خریدار'],['invoice','شماره فاکتور'],['exitDate','تاریخ'],['head','سر کابل'],['tail','ته کابل'],['note','توضیحات']];
+    function sheet(html) { $('dlg').innerHTML = '<div>' + html + '</div>'; $('dlg').style.display = 'flex'; }
+    const shut = () => $('dlg').style.display = 'none';
+    function editCut(i) {
+      const h = historyLog[i];
+      sheet('<b>ویرایش برش</b>' + F.map(f => `<label>${f[1]}<input id="e-${f[0]}" value="${esc(h[f[0]])}"></label>`).join('') +
+        `<button class="xb p" onclick="saveCut(${i})">ذخیره تغییرات</button> <button class="xb" onclick="shut()">انصراف</button>`);
+    }
+    function saveCut(i) {
+      const n = {}; F.forEach(f => n[f[0]] = $('e-' + f[0]).value);
+      const e = changeCut(i, n); if (e) return showToast(e, true);
+      shut(); showToast('برش ویرایش شد');
+    }
+
+    function viewCuts(sizeId, ri) {
+      const g = inventory.find(x => x.id === sizeId), r = g && g.reels[ri]; if (!r) return;
+      const fits = (x, h, k) => h.sizeId === sizeId && h.prevReel.initial === x.initial && h.prevReel.cuts.length === k && x.cuts[k] === h.cutLength && h.prevReel.cuts.every((c, j) => x.cuts[j] === c);
+      const rows = r.cuts.map((len, k) => {
+        const m = historyLog.filter(h => fits(r, h, k));
+        const h = m.find(h => h.reelIndex === ri) || (g.reels.filter(x => m[0] && fits(x, m[0], k)).length === 1 ? m[0] : null);
+        const info = h ? [['تاریخ خروج',h.exitDate],['ساعت ثبت',h.time],['خریدار',h.buyer],['شماره فاکتور',h.invoice],['سر کابل',h.head],['ته کابل',h.tail],['توضیحات',h.note]].map(f => `<span>${f[0]}</span><b>${esc(f[1] || '—')}</b>`).join('') : '';
+        return `<details class="cut"><summary><span>برش ${toFaNum(k + 1)}</span><b>${toFaNum(len)} متر</b><small>${esc(h ? h.buyer || h.exitDate : '')}</small></summary>${h ? `<div class="kv">${info}</div><button class="xb" onclick="editCut(${historyLog.indexOf(h)})">ویرایش این برش</button>` : '<p>برای این برش جزئیاتی ثبت نشده است.</p>'}</details>`;
+      }).join('');
+      const meta = [['تاریخ ورود',r.entryDate],['سر قرقره',r.head],['ته قرقره',r.tail],['توضیحات قرقره',r.note]].filter(f => f[1]).map(f => `<span>${f[0]}</span><b>${esc(f[1])}</b>`).join('');
+      sheet(`<b>${esc(g.name)} — قرقره ${toFaNum(ri + 1)}</b><div class="sum"><span>اولیه<b>${toFaNum(r.initial)}</b></span><span>خروجی<b>${toFaNum(getReelOut(r))}</b></span><span>مانده<b>${toFaNum(getReelRem(r))}</b></span></div>${meta ? `<div class="kv">${meta}</div>` : ''}${rows || '<p class="text-xs">هنوز برشی از این قرقره زده نشده.</p>'}<button class="xb p" style="width:100%;margin-top:10px" onclick="shut()">بستن</button>`);
+    }
+
+    // ==================== رهگیری برش ====================
+    function quickTrackDate(mode) {
+      if (mode === 'today') { const t = getTodayFaDate(); $('tr-from').value = t; $('tr-to').value = t; }
+      else { $('tr-from').value = ''; $('tr-to').value = ''; }
+      track();
+    }
+    function resetTrackFilters() {
+      ['len','inv','buy','from','to'].forEach(k => { if ($('tr-' + k)) $('tr-' + k).value = ''; });
+      track();
+    }
+    function track() {
+      const v = k => en($('tr-' + k).value).toLowerCase();
+      const len = v('len'), inv = v('inv'), buy = v('buy'), a = v('from'), b = v('to');
+      const r = historyLog.filter(h =>
+        (!len || h.cutLength === Number(len)) &&
+        (!inv || en(h.invoice + ' ' + h.note).toLowerCase().includes(inv)) &&
+        (!buy || en(h.buyer + ' ' + h.note).toLowerCase().includes(buy)) &&
+        (!a || dt(h.exitDate) >= dt(a)) && (!b || dt(h.exitDate) <= dt(b))
+      );
+      const sum = r.reduce((s, h) => s + h.cutLength, 0);
+      if ($('tr-stat-count')) $('tr-stat-count').textContent = toFaNum(r.length);
+      if ($('tr-stat-sum')) $('tr-stat-sum').textContent = toFaNum(sum) + ' متر';
+      if ($('tr-stat-avg')) $('tr-stat-avg').textContent = toFaNum(r.length ? Math.round(sum / r.length) : 0) + ' متر';
+      $('tr-res').innerHTML = r.length ? r.map(card).join('') : '<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-8 text-center text-xs text-slate-400">هیچ برشی مطابق با فیلترهای وارد شده پیدا نشد.</div>';
+    }
+
+    // ==================== رندر و مدیریت تب آرشیو ====================
+    function populateArchiveSizeFilter() {
+      const sel = $('ar-size-filter'); if (!sel) return;
+      const cur = sel.value;
+      const names = [...new Set(archivedReels.map(a => a.sizeName))];
+      sel.innerHTML = '<option value="">همه سایزها</option>' + names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+      if (names.includes(cur)) sel.value = cur;
+    }
+    function resetArchiveFilters() {
+      if ($('ar-search')) $('ar-search').value = '';
+      if ($('ar-size-filter')) $('ar-size-filter').value = '';
+      renderArchive();
+    }
+    function restoreFromArchive(arcId) {
+      const idx = archivedReels.findIndex(a => a.id === arcId); if (idx === -1) return;
+      const item = archivedReels[idx];
+      let group = inventory.find(g => g.id === item.sizeId);
+      if (!group) { group = { id: item.sizeId, name: item.sizeName, color: 'slate', reels: [] }; inventory.push(group); }
+      group.reels.push(JSON.parse(JSON.stringify(item.reel)));
+      archivedReels.splice(idx, 1);
+      saveState(); renderDashboard(); populateAllSelects(); populateArchiveSizeFilter(); renderArchive();
+      showToast(`قرقره ${item.sizeName} به موجودی انبار بازگردانده شد`);
+    }
+    function deleteArchiveForever(arcId) {
+      if (!confirm('این قرقره برای همیشه از آرشیو پاک شود؟ این کار غیرقابل بازگشت است.')) return;
+      archivedReels = archivedReels.filter(a => a.id !== arcId);
+      saveState(); populateArchiveSizeFilter(); renderArchive();
+      showToast('از آرشیو حذف شد');
+    }
+    function renderArchive() {
+      const q = en($('ar-search') ? $('ar-search').value : '').toLowerCase();
+      const sizeFilter = $('ar-size-filter') ? $('ar-size-filter').value : '';
+      const filtered = archivedReels.filter(item => {
+        if (sizeFilter && item.sizeName !== sizeFilter) return false;
+        if (!q) return true;
+        const detailsText = (item.cutsDetails || []).map(d => `${d.buyer} ${d.invoice} ${d.note} ${d.exitDate} ${d.len}`).join(' ');
+        return en(`${item.sizeName} ${item.archivedAt} ${item.reason} ${item.reel.note || ''} ${detailsText}`).toLowerCase().includes(q);
+      });
+      const totalInitial = filtered.reduce((s, a) => s + Number(a.reel.initial || 0), 0);
+      const totalCutsCount = filtered.reduce((s, a) => s + (a.reel.cuts ? a.reel.cuts.length : 0), 0);
+      if ($('ar-stat-count')) $('ar-stat-count').textContent = toFaNum(filtered.length);
+      if ($('ar-stat-total')) $('ar-stat-total').textContent = toFaNum(totalInitial) + ' متر';
+      if ($('ar-stat-cuts')) $('ar-stat-cuts').textContent = toFaNum(totalCutsCount) + ' برش';
+
+      const listEl = $('ar-list'); if (!listEl) return;
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center text-xs text-slate-400">هنوز قرقره‌ای در آرشیو نیست.</div>';
+        return;
+      }
+      listEl.innerHTML = filtered.map(item => {
+        const r = item.reel, outVal = (r.cuts || []).reduce((a, b) => a + Number(b || 0), 0), remVal = Math.max(0, Number(r.initial || 0) - outVal);
+        const cutsHtml = (item.cutsDetails && item.cutsDetails.length > 0)
+          ? item.cutsDetails.map(c => {
+              const tags = [];
+              if (c.buyer) tags.push(`<span class="bg-blue-50 text-blue-800 px-2 py-0.5 rounded-md font-semibold">👤 ${esc(c.buyer)}</span>`);
+              if (c.invoice) tags.push(`<span class="bg-amber-50 text-amber-800 px-2 py-0.5 rounded-md font-semibold tabular-nums">🧾 ${esc(c.invoice)}</span>`);
+              if (c.exitDate) tags.push(`<span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">📅 ${esc(c.exitDate)}</span>`);
+              if (c.head || c.tail) tags.push(`<span class="bg-indigo-50 text-indigo-800 px-2 py-0.5 rounded-md tabular-nums">سر: ${esc(c.head || '—')} / ته: ${esc(c.tail || '—')}</span>`);
+              if (c.note) tags.push(`<span class="bg-slate-50 border border-slate-200 text-slate-600 px-2 py-0.5 rounded-md">📝 ${esc(c.note)}</span>`);
+              return `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-[11px]"><div class="flex items-center gap-2"><span class="w-5 h-5 rounded-md bg-slate-200 text-slate-700 font-black flex items-center justify-center tabular-nums">${toFaNum(c.order)}</span><span class="font-black text-rose-700 tabular-nums">${toFaNum(c.len)} متر</span></div><div class="flex flex-wrap gap-1">${tags.join('') || '<span class="text-slate-400">بدون جزئیات ثبت‌شده</span>'}</div></div>`;
+            }).join('')
+          : '<div class="text-[11px] text-slate-400 py-2">برشی برای این قرقره ثبت نشده بود.</div>';
+
+        return `
+          <details class="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden group">
+            <summary class="p-4 cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/70 transition list-none">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-sm font-black text-slate-800">${esc(item.sizeName)}</span>
+                <span class="text-[11px] font-bold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full tabular-nums">اولیه: ${toFaNum(r.initial)} م</span>
+                <span class="text-[11px] font-bold bg-blue-50 text-blue-800 px-2.5 py-0.5 rounded-full tabular-nums">خروجی: ${toFaNum(outVal)} م</span>
+                <span class="text-[11px] font-bold ${remVal === 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'} px-2.5 py-0.5 rounded-full tabular-nums">مانده هنگام آرشیو: ${toFaNum(remVal)} م</span>
+              </div>
+              <div class="flex items-center gap-2 text-[11px] text-slate-500">
+                <span>آرشیو: ${esc(item.archivedAt)} (${esc(item.archivedTime)})</span>
+                <span class="font-bold text-indigo-600 group-open:hidden">▼ جزئیات</span>
+                <span class="font-bold text-indigo-600 hidden group-open:inline">▲ بستن</span>
+              </div>
+            </summary>
+            <div class="border-t border-slate-100 p-4 space-y-3 bg-white">
+              <div class="flex flex-wrap gap-2 text-[11px] text-slate-600">
+                <span class="bg-slate-100 px-2.5 py-1 rounded-lg">علت: <b>${esc(item.reason)}</b></span>
+                ${r.entryDate ? `<span class="bg-slate-100 px-2.5 py-1 rounded-lg">ورود به انبار: <b>${esc(r.entryDate)}</b></span>` : ''}
+                ${r.head ? `<span class="bg-slate-100 px-2.5 py-1 rounded-lg">سر قرقره: <b>${esc(r.head)}</b></span>` : ''}
+                ${r.tail ? `<span class="bg-slate-100 px-2.5 py-1 rounded-lg">ته قرقره: <b>${esc(r.tail)}</b></span>` : ''}
+                ${r.note ? `<span class="bg-slate-100 px-2.5 py-1 rounded-lg">توضیح قرقره: <b>${esc(r.note)}</b></span>` : ''}
+              </div>
+              <div>
+                <div class="text-xs font-extrabold text-slate-700 mb-2">تاریخچه تمام برش‌های این قرقره (${toFaNum((r.cuts || []).length)} برش):</div>
+                <div class="space-y-1.5">${cutsHtml}</div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+                <button type="button" onclick="restoreFromArchive('${item.id}')" class="text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl transition">↩️ بازگردانی قرقره به انبار</button>
+                <button type="button" onclick="deleteArchiveForever('${item.id}')" class="text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3.5 py-2 rounded-xl transition">🗑️ حذف دائمی</button>
+              </div>
+            </div>
+          </details>`;
+      }).join('');
+    }
+
+    // ==================== پیشنهاد هوشمند ====================
+    function parseMatcherLengths() {
+      const normalized = $('matcher-lengths-input').value.trim().replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+      return normalized.split(/[\s,،+;؛\n]+/).map(Number).filter(n => !isNaN(n) && n > 0);
+    }
+    function appendMatcherLen(val) {
+      const cur = $('matcher-lengths-input').value.trim();
+      $('matcher-lengths-input').value = cur ? `${cur}, ${val}` : String(val);
+      updateMatcherChips(); runSmartMatcher();
+    }
+    function removeMatcherLen(idx) {
+      const arr = parseMatcherLengths(); arr.splice(idx, 1);
+      $('matcher-lengths-input').value = arr.join(', ');
+      updateMatcherChips();
+      if (arr.length > 0) runSmartMatcher();
+      else { $('matcher-results').classList.add('hidden'); $('matcher-summary-bar').classList.add('hidden'); }
+    }
+    function clearMatcher() {
+      $('matcher-lengths-input').value = ''; updateMatcherChips();
+      $('matcher-results').classList.add('hidden'); $('matcher-summary-bar').classList.add('hidden');
+    }
+    function updateMatcherChips() {
+      const arr = parseMatcherLengths();
+      $('matcher-chips').innerHTML = arr.map((len, idx) => `
+        <span class="inline-flex items-center gap-1.5 bg-indigo-100 text-indigo-900 border border-indigo-200 px-2.5 py-1 rounded-full text-xs font-extrabold tabular-nums">
+          ${toFaNum(len)} متر
+          <button type="button" onclick="removeMatcherLen(${idx})" class="w-4 h-4 rounded-full bg-indigo-200 hover:bg-rose-500 hover:text-white flex items-center justify-center text-[10px] leading-none transition">×</button>
+        </span>`).join('');
+    }
+    function runSmartMatcher() {
+      const sizeId = $('matcher-size-select').value, group = inventory.find(g => g.id === sizeId); if (!group) return;
+      const lengths = parseMatcherLengths();
+      if (lengths.length === 0) { showToast('لطفاً حداقل یک متراژ معتبر وارد کنید', true); return; }
+      updateMatcherChips(); $('matcher-results').classList.remove('hidden');
+      const reelsWithRem = group.reels.map((r, idx) => ({ idx, rem: getReelRem(r), reel: r })).filter(r => r.rem > 0);
+      $('matcher-summary-bar').classList.remove('hidden');
+      $('ms-order-sum').textContent = `${toFaNum(lengths.reduce((a, b) => a + b, 0))} متر`;
+      $('ms-reels-count').textContent = `${toFaNum(reelsWithRem.length)} عدد`;
+      $('ms-max-reel').textContent = `${toFaNum(reelsWithRem.length ? Math.max(...reelsWithRem.map(r => r.rem)) : 0)} متر`;
+      $('ms-size-total').textContent = `${toFaNum(reelsWithRem.reduce((a, r) => a + r.rem, 0))} متر`;
+
+      $('matcher-singles-list').innerHTML = lengths.map(len => {
+        const candidates = reelsWithRem.filter(r => r.rem >= len).map(r => ({ ...r, waste: r.rem - len })).sort((a, b) => a.waste - b.waste).slice(0, 3);
+        if (!candidates.length) return `<div class="bg-rose-50 border border-rose-200 rounded-xl p-3.5"><div class="text-sm font-black text-rose-800">متراژ ${toFaNum(len)} متر</div><div class="text-xs text-rose-600 mt-1">قرقره تکی با این متراژ یافت نشد.</div></div>`;
+        return `
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+            <div class="flex items-center justify-between mb-2.5"><span class="text-sm font-black text-slate-800">برای متراژ <span class="text-blue-700 tabular-nums">${toFaNum(len)} متر</span></span><span class="text-[10px] font-bold text-slate-500">${toFaNum(candidates.length)} پیشنهاد برتر</span></div>
+            <div class="space-y-2.5">
+              ${candidates.map((c, i) => `
+                <div class="bg-white border ${i === 0 ? 'border-emerald-300 ring-1 ring-emerald-200/70' : 'border-slate-200'} rounded-xl p-3 space-y-2">
+                  <div class="flex items-center justify-between gap-2 text-xs">
+                    <div><span class="font-black text-slate-800">قرقره ${toFaNum(c.idx + 1)}</span><span class="text-slate-500 mr-1.5 tabular-nums">مانده: ${toFaNum(c.rem)} م</span><span class="mr-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold ${c.waste <= 5 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'} tabular-nums">پرت: ${toFaNum(c.waste)} م</span></div>
+                    <button onclick="applySuggestedCut('${sizeId}', ${c.idx}, [${len}])" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg transition whitespace-nowrap">ثبت برش</button>
+                  </div>
+                  <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full ${c.waste <= 5 ? 'bg-emerald-500' : 'bg-blue-500'} rounded-full" style="width:${Math.min(100, Math.round((len / c.rem) * 100))}%"></div></div>
+                </div>`).join('')}
+            </div>
+          </div>`;
+      }).join('');
+
+      const comboBadge = $('matcher-combo-badge');
+      if (lengths.length < 2) {
+        if (comboBadge) comboBadge.classList.add('hidden');
+        $('matcher-combos-list').innerHTML = '<div class="text-xs text-slate-400 bg-slate-50 rounded-xl p-4 text-center border border-dashed border-slate-200">برای بررسی ترکیب ۲ یا ۳ کلاف، حداقل ۲ متراژ وارد کنید.</div>';
+        return;
+      }
+      const combos = [];
+      for (let i = 0; i < lengths.length; i++) for (let j = i + 1; j < lengths.length; j++) combos.push([lengths[i], lengths[j]]);
+      if (lengths.length >= 3 && lengths.length <= 12) {
+        for (let i = 0; i < lengths.length; i++) for (let j = i + 1; j < lengths.length; j++) for (let k = j + 1; k < lengths.length; k++) combos.push([lengths[i], lengths[j], lengths[k]]);
+      }
+      const matches = [];
+      combos.forEach(combo => {
+        const sum = combo.reduce((a, b) => a + b, 0);
+        reelsWithRem.forEach(r => { const diff = r.rem - sum; if (diff >= 0 && diff <= 25) matches.push({ combo, sum, reelIdx: r.idx, reelRem: r.rem, diff }); });
+      });
+      matches.sort((a, b) => a.diff - b.diff);
+      const topMatches = matches.slice(0, 8);
+      if (comboBadge) { comboBadge.textContent = `${toFaNum(topMatches.length)} ترکیب`; comboBadge.classList.remove('hidden'); }
+      if (!topMatches.length) {
+        $('matcher-combos-list').innerHTML = '<div class="text-xs text-slate-500 bg-slate-50 rounded-xl p-4 text-center border border-dashed border-slate-200">ترکیب ۲ یا ۳تایی با اختلاف کمتر از ۲۵ متر پیدا نشد.</div>';
+        return;
+      }
+      $('matcher-combos-list').innerHTML = topMatches.map(m => {
+        const badge = m.diff === 0
+          ? '<span class="bg-emerald-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">تطابق دقیق (بدون پرت!)</span>'
+          : `<span class="bg-${m.diff <= 3 ? 'emerald' : 'amber'}-100 text-${m.diff <= 3 ? 'emerald' : 'amber'}-800 border text-[10px] font-bold px-2 py-0.5 rounded-full">اختلاف ${toFaNum(m.diff)} متر</span>`;
+        return `
+          <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div><div class="flex flex-wrap items-center gap-2 mb-1"><span class="text-sm font-black text-indigo-950 tabular-nums">${m.combo.map(toFaNum).join(' + ')} = ${toFaNum(m.sum)} متر</span>${badge}</div><div class="text-xs text-slate-600">از <strong>قرقره ${toFaNum(m.reelIdx + 1)}</strong> (مانده: <span class="tabular-nums font-bold">${toFaNum(m.reelRem)}</span> متر)</div></div>
+              <button onclick='applySuggestedCut("${sizeId}", ${m.reelIdx}, ${JSON.stringify(m.combo)})' class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition whitespace-nowrap">ثبت مستقیم</button>
+            </div>
+            <div class="w-full h-2 bg-white rounded-full overflow-hidden border border-indigo-100"><div class="h-full ${m.diff === 0 ? 'bg-emerald-500' : 'bg-indigo-500'} rounded-full" style="width:${Math.min(100, Math.round((m.sum / m.reelRem) * 100))}%"></div></div>
+          </div>`;
+      }).join('');
+    }
+    function applySuggestedCut(sizeId, rIdx, lengthsArr) {
+      let ok = true; lengthsArr.forEach(len => { if (!applyCut(sizeId, rIdx, len, false)) ok = false; });
+      if (ok) { showToast(`برش‌های پیشنهادی ثبت شد!`); runSmartMatcher(); }
+    }
+
+    // ==================== افزودن/ویرایش/حذف (آرشیو) ====================
+    function handleAddReel(e) {
+      e.preventDefault();
+      const sizeId = $('add-reel-size-select').value, initial = parseFloat($('add-reel-initial').value);
+      const group = inventory.find(g => g.id === sizeId); if (!group || isNaN(initial) || initial <= 0) return;
+      const cutsRaw = $('add-reel-cuts').value.trim();
+      const cuts = cutsRaw ? cutsRaw.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).split(/[\/,\s]+/).map(Number).filter(n => !isNaN(n) && n > 0) : [];
+      const newReel = { initial, cuts };
+      if ($('add-reel-entry-date').value.trim()) newReel.entryDate = $('add-reel-entry-date').value.trim();
+      if ($('add-reel-head').value.trim()) newReel.head = $('add-reel-head').value.trim();
+      if ($('add-reel-tail').value.trim()) newReel.tail = $('add-reel-tail').value.trim();
+      if ($('add-reel-note').value.trim()) newReel.note = $('add-reel-note').value.trim();
+      group.reels.push(newReel); saveState(); renderDashboard(); populateAllSelects();
+      ['add-reel-initial','add-reel-head','add-reel-tail','add-reel-cuts','add-reel-note'].forEach(id => $(id).value = '');
+      showToast(`قرقره جدید با متراژ ${toFaNum(initial)} متر اضافه شد`);
+    }
+    function handleAddSize(e) {
+      e.preventDefault();
+      const name = $('new-size-name').value.trim(), color = $('new-size-color').value, firstReel = parseFloat($('new-size-first-reel').value);
+      if (!name) return;
+      inventory.push({ id: 'custom_' + Date.now(), name: name.startsWith('کابل') ? name : `کابل ${name}`, color, col: inventory.length % 2 === 0 ? 'right' : 'left', reels: (!isNaN(firstReel) && firstReel > 0) ? [{ initial: firstReel, cuts: [] }] : [] });
+      saveState(); renderDashboard(); populateAllSelects(); $('new-size-name').value = ''; $('new-size-first-reel').value = '';
+      showToast(`سایز جدید «${name}» اضافه شد`);
+    }
+    function openEditModal(sizeId, rIdx) {
+      const g = inventory.find(x => x.id === sizeId); if (!g || !g.reels[rIdx]) return;
+      const r = g.reels[rIdx];
+      $('edit-size-id').value = sizeId; $('edit-reel-index').value = rIdx;
+      $('edit-modal-title').textContent = `ویرایش ${g.name} — قرقره ${toFaNum(rIdx + 1)}`;
+      $('edit-initial').value = r.initial; $('edit-cuts').value = (r.cuts || []).join('/');
+      $('edit-entry-date').value = r.entryDate || ''; $('edit-head').value = r.head || '';
+      $('edit-tail').value = r.tail || ''; $('edit-note').value = r.note || '';
+      $('edit-manual-rem').value = typeof r.manualRem === 'number' ? r.manualRem : '';
+      $('edit-modal').classList.remove('hidden'); $('edit-modal').classList.add('flex');
+    }
+    function closeEditModal() { $('edit-modal').classList.add('hidden'); $('edit-modal').classList.remove('flex'); }
+    function saveEditReel(e) {
+      e.preventDefault();
+      const g = inventory.find(x => x.id === $('edit-size-id').value), rIdx = parseInt($('edit-reel-index').value, 10), initial = parseFloat($('edit-initial').value);
+      if (!g || !g.reels[rIdx] || isNaN(initial) || initial <= 0) return;
+      const cutsRaw = $('edit-cuts').value.trim();
+      const cuts = cutsRaw ? cutsRaw.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).split(/[\/,\s]+/).map(Number).filter(n => !isNaN(n) && n > 0) : [];
+      const u = { initial, cuts };
+      if ($('edit-entry-date').value.trim()) u.entryDate = $('edit-entry-date').value.trim();
+      if ($('edit-head').value.trim()) u.head = $('edit-head').value.trim();
+      if ($('edit-tail').value.trim()) u.tail = $('edit-tail').value.trim();
+      if ($('edit-note').value.trim()) u.note = $('edit-note').value.trim();
+      const m = $('edit-manual-rem').value.trim(); if (m !== '' && !isNaN(parseFloat(m))) u.manualRem = Math.max(0, parseFloat(m));
+      g.reels[rIdx] = u; saveState(); renderDashboard(); populateAllSelects(); closeEditModal(); showToast('تغییرات قرقره ذخیره شد');
+    }
+    function deleteReel(sizeId, rIdx) {
+      const g = inventory.find(x => x.id === sizeId); if (!g || !g.reels[rIdx]) return;
+      if (!confirm(`قرقره ${toFaNum(rIdx + 1)} از ${g.name} به آرشیو منتقل شود تا جزئیات برش‌هایش حفظ شود؟`)) return;
+      archiveReelObject(g, g.reels[rIdx], rIdx, 'انتقال دستی به آرشیو');
+      g.reels.splice(rIdx, 1); saveState(); renderDashboard(); populateAllSelects();
+      showToast('قرقره با تمام جزئیات برش‌ها به آرشیو منتقل شد');
+    }
+    function openResetModal() { $('reset-modal').classList.remove('hidden'); $('reset-modal').classList.add('flex'); }
+    function closeResetModal() { $('reset-modal').classList.add('hidden'); $('reset-modal').classList.remove('flex'); }
+    function confirmResetData() { inventory = []; historyLog = []; archivedReels = []; saveState(); renderDashboard(); populateAllSelects(); renderHistory(); closeResetModal(); showToast('موجودی بازنشانی شد'); }
+
+    // ==================== پشتیبان JSON (شامل آرشیو) ====================
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify({ version: 3, exportedAt: new Date().toISOString(), inventory, historyLog, archivedReels }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = `cable-inventory-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(url);
+      showToast('فایل پشتیبان کامل (شامل آرشیو) دانلود شد');
+    }
+    function importBackupJSON(e) {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const parsed = JSON.parse(evt.target.result);
+          const data = Array.isArray(parsed) ? parsed : parsed.inventory;
+          if (!Array.isArray(data)) throw new Error('Invalid format');
+          inventory = data;
+          if (Array.isArray(parsed.historyLog)) historyLog = parsed.historyLog;
+          if (Array.isArray(parsed.archivedReels)) archivedReels = parsed.archivedReels;
+          saveState(); renderDashboard(); populateAllSelects(); renderHistory();
+          showToast('پشتیبان و آرشیو با موفقیت بازیابی شدند!');
+        } catch (err) { showToast('فایل پشتیبان نامعتبر است', true); }
+      };
+      reader.readAsText(file); e.target.value = '';
+    }
+
+    // ==================== خروجی تصویر پوستر ====================
+    function buildExactPosterHtml() {
+      let grandTotal = 0; const rightCards = [], leftCards = [];
+      inventory.forEach((group, gIdx) => {
+        const colors = COLOR_MAP[group.color] || COLOR_MAP.blue;
+        const groupTotal = group.reels.reduce((sum, r) => sum + getReelRem(r), 0); grandTotal += groupTotal;
+        const rowsHtml = group.reels.map((reel, rIdx) => `
+          <tr style="background:${rIdx % 2 === 1 ? '#f8fafc' : '#ffffff'}; border-bottom:1px solid #e2e8f0;">
+            <td style="padding:8px 10px; text-align:center; font-size:13px; font-weight:700; color:#334155; width:56px;">${toFaNum(rIdx + 1)}</td>
+            <td style="padding:8px 10px; text-align:center; font-size:13px; font-weight:600; color:#1e293b; direction:ltr;"><div>${toFaDigits(formatReelString(reel))}</div>${reel.entryDate ? `<div style="font-size:10px; color:#64748b; direction:rtl;">ورود: ${toFaDigits(reel.entryDate)}</div>` : ''}</td>
+            <td style="padding:8px 10px; text-align:center; font-size:13px; font-weight:700; color:#475569; width:76px;">${toFaNum(getReelOut(reel))}</td>
+            <td style="padding:8px 10px; text-align:center; font-size:14px; font-weight:900; color:#0f5132; background:#e6f4ea; width:76px;">${toFaNum(getReelRem(reel))}</td>
+          </tr>`).join('');
+        const cardHtml = `<div style="background:#fff; border-radius:12px; overflow:hidden; box-shadow:0 3px 12px rgba(15,23,42,0.08); border:1px solid #e2e8f0;"><div style="background:${colors.gradCss}; padding:12px 16px; display:flex; align-items:center; justify-content:space-between;"><div style="font-size:18px; font-weight:900; color:#fff;">${group.name}</div><div style="background:rgba(255,255,255,0.18); color:#fff; border-radius:9999px; padding:4px 12px; font-size:12px; font-weight:700;">جمع کل مانده: ${toFaNum(groupTotal)} متر</div></div><table style="width:100%; border-collapse:collapse;"><thead><tr style="background:#f8fafc; border-bottom:1.5px solid #cbd5e1; color:#334155; font-size:12px; font-weight:800;"><th style="padding:8px 10px; width:56px;">ردیف</th><th style="padding:8px 10px;">متراژ اولیه / برش‌ها</th><th style="padding:8px 10px; width:76px;">خروجی</th><th style="padding:8px 10px; width:76px; background:#e6f4ea; color:#0f5132;">مانده</th></tr></thead><tbody>${rowsHtml || '<tr><td colspan="4" style="padding:14px; text-align:center; font-size:12px; color:#94a3b8;">بدون قرقره</td></tr>'}</tbody></table></div>`;
+        if (group.col === 'right' || (!group.col && gIdx < 3)) rightCards.push(cardHtml); else leftCards.push(cardHtml);
+      });
+      return `<div style="width:1000px; background:#f4f6f9; direction:rtl; font-family:'Vazirmatn', sans-serif;"><div style="background:#0f2439; padding:20px 26px; display:flex; align-items:center; justify-content:space-between;"><div style="color:#fff; font-size:28px; font-weight:900;">صورت موجودی کابل‌ها</div><div style="background:#0f766e; color:#fff; border-radius:9999px; padding:8px 22px; font-size:16px; font-weight:800;">کل موجودی انبار: ${toFaNum(grandTotal)} متر</div></div><div style="padding:20px; display:grid; grid-template-columns:1fr 1fr; gap:20px; align-items:start;"><div style="display:flex; flex-direction:column; gap:20px;">${rightCards.join('')}</div><div style="display:flex; flex-direction:column; gap:20px;">${leftCards.join('')}</div></div></div>`;
+    }
+    async function exportPosterImage() {
+      const btn = $('export-btn'), orig = btn.innerHTML; btn.disabled = true; btn.innerHTML = '⏳ در حال ساخت...';
+      try {
+        $('exact-poster-export').innerHTML = buildExactPosterHtml();
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        await new Promise(r => setTimeout(r, 150));
+        const canvas = await html2canvas($('exact-poster-export').firstElementChild, { scale: 2, useCORS: true, backgroundColor: '#f4f6f9', width: 1000, windowWidth: 1000, logging: false });
+        const link = document.createElement('a'); link.download = `cable-inventory-${new Date().toISOString().slice(0, 10)}.png`; link.href = canvas.toDataURL('image/png'); link.click();
+        showToast('تصویر پوستر دانلود شد!');
+      } catch (err) { showToast('خطا در تولید تصویر', true); }
+      finally { $('exact-poster-export').innerHTML = ''; btn.disabled = false; btn.innerHTML = orig; }
+    }
+
+    // ==================== لاگین و دستیار صوتی ====================
+    async function login() {
+      $('gate-msg').textContent = 'در حال بررسی…';
+      try {
+        const d = await post({ action: 'login', password: $('gate-pass').value });
+        if (d.status !== 'ok') return lockUI(d.message);
+        window.tk = d.token; try { localStorage.setItem('tk', d.token); } catch (e) {}
+        $('gate-pass').value = ''; loadFromGoogleSheet();
+      } catch (e) {
+        if (inventory.length > 0) { $('gate').style.display = 'none'; showToast('آفلاین: ورود با اطلاعات ذخیره‌شده دستگاه', true); }
+        else lockUI('اتصال برقرار نشد');
+      }
+    }
+    function logout() {
+      try { ['tk', STORAGE_KEY, HISTORY_KEY, ARCHIVE_KEY, PENDING_SYNC_KEY].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+      location.reload();
+    }
+    function saveUrl() {
+      const u = $('st-url').value.trim(); if (!u.startsWith('https://script.google.com/')) return showToast('لینک معتبر نیست', true);
+      try { localStorage.setItem('sheet_url', u); localStorage.removeItem('tk'); } catch (e) {} location.reload();
+    }
+    async function saveKey() {
+      const k = $('st-key').value.trim(); if (!k) return;
+      try { const d = await post({ action: 'key', key: k }); if (d.status !== 'ok') throw 0; $('st-key').value = ''; showToast('کلید ذخیره شد'); loadFromGoogleSheet(); }
+      catch (e) { showToast('ذخیره کلید ناموفق بود', true); }
+    }
+
+    let plan = [], talk = [];
+    function quick(q) {
+      const norm = v => en(v).replace(/[\u200c?؟.،]/g, ' ').replace(/\s+/g, ' ').trim();
+      let t = ' ' + norm(q) + ' '; const f = {};
+      const take = (re, k) => { const m = t.match(re); if (m) { f[k] = m[1]; t = t.replace(m[0], ' '); } };
+      take(/(\d{4}\/\d{1,2}\/\d{1,2})/, 'date'); take(/فاکتور(?: فروش)?(?: شماره)? (\d+)/, 'invoice'); take(/(\d+(?:\.\d+)?) متر[ی]?(?= )/, 'len');
+      const name = historyLog.map(h => norm(h.buyer || '')).filter(n => n && t.includes(' ' + n + ' ')).sort((a, b) => b.length - a.length)[0];
+      if (name) { f.buyer = name; t = t.replace(' ' + name + ' ', ' '); }
+      if (/ امروز /.test(t)) f.date = getTodayFaDate();
+      const ok = 'چه چی کابل کابلی هایی ها برش برشی زدیم زده شده داشتیم در تاریخ برای آقای خانم مشتری کی کیه کسی است هست بود متراژ این با شماره فاکتور کدوم کدام مال امروز رو را'.split(' ');
+      if (!Object.keys(f).length || t.trim().split(/\s+/).some(w => w && !ok.includes(w))) return null;
+      return { buyer: f.buyer, invoice: f.invoice, len: f.len, from: f.date, to: f.date };
+    }
+    function find(f) {
+      const has = (h, k) => !f[k] || en(h[k] + ' ' + h.note).includes(en(f[k]));
+      const r = historyLog.filter(h => has(h, 'buyer') && has(h, 'invoice') && (!f.len || h.cutLength === Number(en(f.len))) && (!f.from || dt(h.exitDate) >= dt(f.from)) && (!f.to || dt(h.exitDate) <= dt(f.to)));
+      return `<b>${toFaNum(r.length)} برش، جمع ${toFaNum(r.reduce((s, h) => s + h.cutLength, 0))} متر</b>` + r.map(card).join('');
+    }
+    async function ask() {
+      const q = $('ai-q').value.trim(); if (!q) return; $('ai-q').value = '';
+      const f = quick(q); if (f) { talk.push({ q, a: 'نتیجه جستجو نمایش داده شد' }); $('ai-out').innerHTML = find(f); return; }
+      $('ai-out').textContent = 'در حال فکر کردن…';
+      try {
+        const d = await post({ action: 'gemini', prompt: `تو دستیار انبار کابل هستی. درخواست: ${q}` }, 15000);
+        if (d.candidates) $('ai-out').textContent = d.candidates[0].content.parts[0].text;
+        else $('ai-out').textContent = 'پاسخی از هوش مصنوعی دریافت نشد (ممکن است اینترنت بین‌الملل قطع باشد).';
+      } catch (e) { $('ai-out').textContent = 'خطا در اتصال به هوش مصنوعی (جستجوی سریع داخلی همچنان کار می‌کند).'; }
+    }
+    function listen() {
+      $('ai').hidden = false;
+      const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!R) { $('ai-out').textContent = 'این مرورگر گفتار را پشتیبانی نمی‌کند؛ تایپ کنید.'; return; }
+      const r = new R(); r.lang = 'fa-IR'; r.interimResults = true;
+      r.onresult = e => $('ai-q').value = [...e.results].map(x => x[0].transcript).join(' ');
+      r.onerror = () => $('ai-out').textContent = 'میکروفون در دسترس نیست.';
+      r.onstart = () => $('mic').classList.add('on');
+      r.onend = () => { $('mic').classList.remove('on'); ask(); };
+      r.start();
+    }
+
+    // ==================== راه‌اندازی اولیه ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      $('st-url').value = SHEET_URL;
+      renderDashboard();
+      populateAllSelects();
+      populateCutReels();
+      renderHistory();
+      updateSyncUI();
+      if (inventory.length > 0 || archivedReels.length > 0) {
+        // در صورت وجود داده محلی، بلافاصله صفحه را باز کن تا حتی در قطعی نت بین‌الملل معطل نشوی
+        $('gate').style.display = 'none';
+      }
+      if (token()) loadFromGoogleSheet();
+      else if (inventory.length === 0) lockUI();
+    });
+  </script>
+<!-- قفل ورود -->
+<style>body:not(.unlocked) #gate{display:flex!important}</style>
+<script>
+(() => {
+const PIN = '7612';
+const read = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const store = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const setTk = t => { window.tk = t; store('tk', t); };
+if ((read('tk') || '').startsWith('local_')) setTk('');
+window.fullHistory = true;
+let mode = 'pin', skipped = false, busy = false, again = false;
+const open_ = () => { document.body.classList.add('unlocked'); $('gate').style.display = 'none'; $('gate-pass').value = ''; $('gate-msg').textContent = ''; };
+const shut_ = (title, msg) => { document.body.classList.remove('unlocked'); $('gate').style.display = 'flex'; $('gate').querySelector('h2').textContent = title; $('gate-msg').textContent = msg || ''; };
+lockUI = () => {};
+logout = () => { mode = 'pin'; shut_('ورود به انبار'); };
+
+login = async () => {
+  const p = en($('gate-pass').value);
+  if (mode === 'pin') {
+    if (p !== PIN) return void ($('gate-msg').textContent = 'رمز عبور اشتباه است');
+    open_(); return connect();
+  }
+  if (!p) { skipped = true; return open_(); }
+  try {
+    const d = await post({ action: 'login', password: p }, 20000);
+    if (d.status !== 'ok') return void ($('gate-msg').textContent = d.message || 'رمز اشتباه است');
+    setTk(d.token); open_(); sync(true);
+  } catch (e) { skipped = true; open_(); }
+};
+
+async function connect() {
+  if (token()) return sync();
+  if (!read('pinNo')) {
+    try {
+      const d = await post({ action: 'login', password: PIN }, 20000);
+      if (d.status === 'ok') { setTk(d.token); return sync(); }
+      if (!String(d.message).includes('اشتباه')) return;
+      store('pinNo', '1');
+    } catch (e) { return; }
+  }
+  if (skipped) return;
+  mode = 'sheet';
+  shut_('رمز گوگل شیت', 'همان رمز setPassword؛ فقط هر ۳۰ روز یک بار. خالی بگذارید تا آفلاین ادامه دهید.');
+}
+
+const pack = () => JSON.stringify(safe({ inventory, historyLog: historyLog.concat(archivedReels.map(a => ({ _arc: a }))) }));
+function apply(server) {
+  const o = safe(JSON.parse(server));
+  if (!o.inventory.length) return;
+  const arc = o.historyLog.filter(x => x._arc).map(x => x._arc);
+  const extra = read('base') === null ? archivedReels.filter(a => !arc.some(b => b.id === a.id)) : [];
+  inventory = o.inventory; historyLog = o.historyLog.filter(x => !x._arc); archivedReels = arc.concat(extra);
+  persistLocal(); store('base', server);
+  if (extra.length) { setPendingSync(true); again = true; }
+  renderDashboard(); populateAllSelects(); populateCutReels(); renderHistory();
+  if (!$('tab-archive').classList.contains('hidden')) renderArchive();
+}
+
+async function sync(notify) {
+  if (!navigator.onLine || !document.body.classList.contains('unlocked')) return updateSyncUI();
+  if (!token()) return connect();
+  if (busy) return void (again = true);
+  busy = true;
+  try {
+    const stamp = read(PENDING_SYNC_KEY);
+    const d = await post({ action: 'load' }, 30000);
+    if (d.status === 'auth') { setTk(''); again = true; return; }
+    if (d.status !== 'ok') throw 0;
+    if (read(PENDING_SYNC_KEY) !== stamp) { again = true; return; }
+    const server = JSON.stringify({ inventory: d.inventory || [], historyLog: d.historyLog || [] });
+    if (!stamp) apply(server);
+    else {
+      const local = pack();
+      if (server !== local && server !== read('base') && (d.inventory || []).length &&
+          !confirm('گوگل شیت از دستگاه دیگری هم تغییر کرده.\nتأیید: تغییرات این دستگاه جایگزین شیت شود.\nلغو: نسخه شیت گرفته شود.')) {
+        store('conflict_backup', local); setPendingSync(false); apply(server);
+      } else {
+        const r = await post({ action: 'save', ...JSON.parse(local) }, 30000);
+        if (r.status !== 'ok') throw 0;
+        store('base', local);
+        if (read(PENDING_SYNC_KEY) === stamp) setPendingSync(false); else again = true;
+      }
+    }
+    updateSyncUI();
+    if (!read(PENDING_SYNC_KEY)) $('autosave-status').textContent = '✓ همگام با گوگل شیت';
+    if (notify) showToast('همگام شد');
+  } catch (e) {
+    updateSyncUI();
+    if (notify) showToast('اتصال نیست؛ اطلاعات روی دستگاه محفوظ است', true);
+  } finally {
+    busy = false;
+    if (again) { again = false; setTimeout(sync, 300); }
+  }
+}
+loadFromGoogleSheet = sync;
+saveToGoogleSheet = async () => { persistLocal(); setPendingSync(true); sync(); };
+setInterval(() => hasPendingSync() && sync(), 30000);
+document.addEventListener('visibilitychange', () => document.hidden || sync());
+
+const NAMES = { cut: 'ثبت برش', edit_cut: 'ویرایش برش', add_reel: 'افزودن قرقره', edit_reel: 'ویرایش قرقره', delete_reel: 'انتقال به آرشیو', add_size: 'افزودن سایز', undo_last: 'لغو آخرین برش' };
+const LABELS = { name: 'سایز', reel: 'قرقره', len: 'متراژ', cutLength: 'متراژ جدید', initial: 'متراژ اولیه', buyer: 'خریدار', invoice: 'فاکتور', date: 'تاریخ', exitDate: 'تاریخ', entryDate: 'تاریخ ورود', head: 'سر', tail: 'ته', note: 'توضیح' };
+const describe = a => [NAMES[a.type] || a.type, inventory.find(g => g.id === a.sizeId)?.name, a._h && `(${a._h.sizeName}، ${a._h.cutLength} متر، ${a._h.buyer || a._h.exitDate})`,
+  ...Object.keys(LABELS).filter(k => a[k] !== undefined && a[k] !== '').map(k => LABELS[k] + ': ' + a[k])].filter(Boolean).join(' — ');
+
+ask = async () => {
+  const q = $('ai-q').value.trim(); if (!q) return; $('ai-q').value = '';
+  const out = $('ai-out'), f = quick(q);
+  if (f) return void (out.innerHTML = find(f));
+  if (!navigator.onLine) return void (out.textContent = 'آفلاین هستید؛ فقط جستجوهای ساده جواب داده می‌شود.');
+  const data = { today: getTodayFaDate(),
+    sizes: inventory.map(g => ({ sizeId: g.id, name: g.name, reels: g.reels.map((r, i) => [i + 1, r.initial, getReelRem(r), r.cuts.join('/')]) })),
+    cuts: historyLog.slice(0, 150).map((h, i) => [i, h.sizeName, h.reelIndex + 1, h.cutLength, h.exitDate, h.buyer, h.invoice, h.note]) };
+  const prompt = `دستیار دقیق انبار کابل. فقط JSON: {"reply":"فارسی کوتاه","actions":[]}
+اکشن‌ها: cut{sizeId,reel,len,buyer,invoice,date,head,tail,note} edit_cut{i,cutLength,buyer,invoice,exitDate,head,tail,note} add_reel{sizeId,len,date,head,tail} edit_reel{sizeId,reel,initial,head,tail,entryDate} delete_reel{sizeId,reel} add_size{name,len} undo_last{} find{buyer,invoice,len,from,to}
+هر اکشن فیلد type دارد و فقط فیلدهای گفته‌شده. برای سؤال درباره برش‌ها find بده (فهرست و جمع را سایت حساب می‌کند). اگر سایز، قرقره یا متراژ مبهم است اکشن نده و بپرس. «دو در ده» یعنی ۲×۱۰. تاریخ شمسی YYYY/MM/DD.
+reels=[شماره,اولیه,مانده,برش‌ها] cuts=[i,سایز,قرقره,متر,تاریخ,خریدار,فاکتور,توضیح]
+${JSON.stringify(data)}
+گفتگوی قبلی: ${JSON.stringify(talk.slice(-4))}
+درخواست: ${q}`;
+  const t0 = Date.now(), tick = setInterval(() => out.textContent = 'در حال فکر کردن… ' + toFaNum(Math.round((Date.now() - t0) / 1000)), 1000);
+  out.textContent = 'در حال فکر کردن…';
+  try {
+    const d = await post({ action: 'gemini', prompt }, 90000);
+    if (d.status === 'auth') { setTk(''); skipped = false; connect(); throw new Error('دوباره وارد شوید'); }
+    if (!d.candidates) throw new Error(d.error?.message || d.error || d.message || 'پاسخی نیامد');
+    const o = JSON.parse(d.candidates[0].content.parts.map(x => x.text || '').join(''));
+    const all = o.actions || [];
+    plan = all.filter(a => a.type !== 'find');
+    plan.forEach(a => { a._h = historyLog[a.i]; a._r = inventory.find(g => g.id === a.sizeId)?.reels[a.reel - 1]; });
+    talk.push({ q, a: o.reply });
+    out.innerHTML = `<p>${esc(o.reply)}</p>` + (plan.length ? plan.map(a => '<div>• ' + esc(describe(a)) + '</div>').join('') + '<button class="xb p" onclick="run()">تأیید و اجرا</button>' : '') + all.filter(a => a.type === 'find').map(find).join('');
+  } catch (e) { out.textContent = 'خطا: ' + (e.name === 'AbortError' ? 'پاسخ دیر شد' : e.message); }
+  finally { clearInterval(tick); }
+};
+
+window.run = () => {
+  const done = [];
+  for (const a of plan) {
+    const g = inventory.find(x => x.id === a.sizeId), ri = g ? g.reels.indexOf(a._r) : -1, len = Number(en(a.len)), line = describe(a);
+    let ok = false;
+    if (a.type === 'cut') ok = len > 0 && ri >= 0 && applyCut(a.sizeId, ri, len, false, { ...a, exitDate: a.date });
+    else if (a.type === 'edit_cut') ok = !changeCut(historyLog.indexOf(a._h), a);
+    else if (a.type === 'add_reel' && g && len > 0) { g.reels.push({ initial: len, cuts: [], entryDate: a.date || getTodayFaDate(), head: a.head || '', tail: a.tail || '' }); ok = true; }
+    else if (a.type === 'edit_reel' && ri >= 0) { if (Number(en(a.initial)) > 0) a._r.initial = Number(en(a.initial)); ['head', 'tail', 'entryDate'].forEach(k => { if (a[k] !== undefined) a._r[k] = String(a[k]); }); ok = true; }
+    else if (a.type === 'delete_reel' && ri >= 0) { archiveReelObject(g, a._r, ri, 'دستیار'); g.reels.splice(ri, 1); ok = true; }
+    else if (a.type === 'add_size' && a.name) { inventory.push({ id: 'custom_' + Date.now(), name: a.name, color: 'blue', reels: len > 0 ? [{ initial: len, cuts: [] }] : [] }); ok = true; }
+    else if (a.type === 'undo_last' && historyLog.length) { undoLastCut(); ok = true; }
+    done.push((ok ? '✓ ' : '✗ ') + line);
+    if (!ok) break;
+  }
+  plan = []; refresh(); $('ai-out').innerHTML = done.map(esc).join('<br>');
+};
+
+$('gate-pass').inputMode = 'numeric';
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
